@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Vivado / Vitis / HLS generated files
+.Xil/
+*.jou
+vivado*.log
+vitis*.log
+xvlog.log
+xelab.log
+xsim.log
+xsim.dir/
+*.wdb
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.dcp
+*.bit
+*.hwh
+*.xsa
+*.elf
+!hardware/release/**
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
