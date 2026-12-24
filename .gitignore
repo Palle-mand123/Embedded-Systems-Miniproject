@@ -6,6 +6,7 @@ venv/
 .ipynb_checkpoints/
 
 # Vivado / Vitis / HLS generated files
+build/
 .Xil/
 *.jou
 vivado*.log
