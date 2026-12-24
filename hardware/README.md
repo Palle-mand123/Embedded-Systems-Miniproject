@@ -2,7 +2,7 @@
 
 - `cnn/`: CNN accelerator source.
 - `snn/`: SNN accelerator source.
-- `imu/`: IMU interface.
+- `imu/`: IMU interface, with the steps to build and test it.
 - `filters/`: FIR and IIR in PL, if they are placed there.
 - `testbench/`: simulation testbenches and test vectors.
 - `vivado/`: Tcl scripts and constraints that rebuild the block design.
