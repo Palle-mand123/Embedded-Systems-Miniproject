@@ -6,9 +6,10 @@ python3 filters/verification/verify_fixed_point.py
 ```
 
 Both are low-pass filters for the same specification: pass up to 8 Hz within 0.5 dB, and
-at least 40 dB less from 20 Hz. **8 and 20 Hz are provisional.** Check them against the
-frequencies the design script prints, which come from training and validation recordings.
-Change them in `training/configs/config.json`.
+at least 40 dB less from 20 Hz. In a trial on 80 recordings from `s1`, 95 % of the movement
+was below 6 Hz on all channels except ax (up to 12 Hz) and, for the line, az (13 Hz). Those
+are not drawing directions, so 8 Hz keeps the gesture. Check this again with the final
+split; the design script prints the numbers. The limits are set in `training/configs/config.json`.
 
 | | FIR | IIR |
 | --- | --- | --- |
