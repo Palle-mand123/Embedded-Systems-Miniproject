@@ -19,6 +19,7 @@ python3 training/train.py --sweep
 python3 training/train.py
 python3 training/evaluate.py --part val
 python3 training/export_c.py
+python3 training/pack_params.py
 ```
 
 Only when all choices are final: `python3 training/evaluate.py --part test`.
@@ -45,11 +46,14 @@ picks the threshold on validation data.
 Both use cross-entropy, AdamW, 60 epochs and three seeds. Epoch and seed are chosen by
 validation loss. Settings are in `configs/config.json`.
 
+`pack_params.py` puts the six networks into the board program.
+
 ## Folders
 
 - `preprocessing/`: windows, normalization, augmentation and spike encoding, shared by both.
 - `cnn/`, `snn/`: the two models.
 - `quantize.py`: integer versions of both, the reference for the hardware.
+- `params.py`: the weights in the layout that the accelerators read.
 - `weights/<model>_<filter>/`: trained weights, `weights.h` and `vectors.h` for HLS.
 - `tests/`: `python3 -m pytest training/tests`. `tests/reference.c` runs both networks in C
   and compares them with `vectors.h`. The tests use made-up data, never for results.
