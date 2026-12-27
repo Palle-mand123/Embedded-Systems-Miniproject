@@ -9,11 +9,14 @@ Rules from the brief:
 - Fit normalization on training data only.
 - Record at least four gesture classes plus idle, over several sessions.
 
-## Gestures (proposal, settle this before the first session)
+## Gestures
 
-Hold the sensor flat against the back of the hand, always with the same side up and the
-same edge towards the fingers. Draw in the air in front of you, as if on a wall, about
-30 cm wide, and finish within the 3 seconds.
+The IMU is plugged straight into the board, so the **whole board is moved** by hand.
+The brief describes a hand-mounted sensor; the report must state this difference.
+
+Hold the board the same way every time: same side up, same edge towards you. Draw about
+30 cm wide in about 2 seconds, always in the same plane. (To fill in: upright like on a
+wall or flat like on a table, and a photo.)
 
 | Label | Movement |
 | --- | --- |
@@ -21,22 +24,23 @@ same edge towards the fingers. Draw in the air in front of you, as if on a wall,
 | `square` | One square, clockwise, starting in the top left corner |
 | `triangle` | One triangle, clockwise, starting at the top |
 | `line` | One straight stroke from left to right |
-| `idle` | No gesture: hold still, or make small everyday movements |
+| `idle` | No gesture. Half of them with the board on the table, half held in the air, still or with small random movements |
 
-**Start and end:** hold still, press Enter with the other hand, start at GO, and hold
-still again until the script says stop.
+**Start and end:** put the board on the table and press Enter. At GO, lift it and draw the
+gesture once. Then **hold it still in the air until the script says stop**, and only then put
+it down. The bump of putting it down is stronger than the gesture itself.
 
 ## Recording
 
 Do [the board check](../hardware/imu/README.md) first, then:
 
 ```
-python3 software/host/record_gestures.py --port /dev/ttyUSB1 --session s1 --count 20
+python3 software/host/record_gestures.py --port /dev/ttyUSB1 --session s1 --count 20 --seconds 4
 ```
 
 This asks for 20 recordings of each label in random order: 100 recordings, roughly
-15 to 20 minutes. Do at least three sessions (`s1`, `s2`, `s3`) at different times and
-take the sensor off in between, so that one whole session can be kept for testing. If
+20 to 25 minutes. Use 4 seconds in every session. Do three sessions (`s1`, `s2`, `s3`) at
+different times and put the board away in between: `s3` is kept only for testing. If
 someone else records too, give them a code such as `--user u2`.
 
 Recordings with missing samples are refused. If a gesture went wrong, answer `r` to
@@ -55,5 +59,7 @@ One CSV file per recording, `<label>_<session>_<user>_<number>.csv`. Lines start
 | `gx gy gz` | Rotation rate, raw counts. Multiply by 0.035 for dps |
 | `temp` | Sensor temperature, raw counts: °C = 25 + `temp` / 256 |
 
-To document here after recording: measured sampling rate, sensor placement with a photo,
-and class counts per session.
+The measured sampling rate is 99.2 Hz. The sensor's nominal rate is 104 Hz.
+
+To document here after recording: a photo of how the board is held, and class counts per
+session.

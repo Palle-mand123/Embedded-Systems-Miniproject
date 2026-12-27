@@ -80,7 +80,7 @@ def main():
     p.add_argument("--user", type=name, default="u1", help="a code, not a name: the dataset is handed in")
     p.add_argument("--labels", nargs="+", choices=LABELS, default=LABELS)
     p.add_argument("--count", type=int, default=20, help="recordings per label")
-    p.add_argument("--seconds", type=float, default=3.0, help="length of one recording")
+    p.add_argument("--seconds", type=float, default=4.0, help="length of one recording; the same in every session")
     p.add_argument("--out", type=Path, default=RAW_DIR)
     a = p.parse_args()
 

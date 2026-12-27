@@ -1,0 +1,12 @@
+{
+ "fir_accumulator_bits": 32,
+ "iir_state_bits": 25,
+ "iir_accumulator_bits": 40,
+ "iir_pole_radii": [
+  0.5432918328348033,
+  0.65587787068173,
+  0.8634138048684998
+ ],
+ "signals_checked": 5,
+ "failed": []
+}

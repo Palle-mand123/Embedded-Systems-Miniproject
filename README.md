@@ -4,7 +4,8 @@ Recognizes hand-drawn gestures from an IMU on a PYNQ-Z2 board, and compares a
 CNN with an SNN, each on raw, FIR-filtered and IIR-filtered data. The predicted
 gesture is sent over UART.
 
-**Status:** the IMU recording chain is written and simulated. Next is recording the dataset.
+**Status:** the IMU recording chain works on the board, and the filter and training code is
+ready. Next is recording the dataset.
 
 ## Pipeline
 
@@ -34,5 +35,6 @@ IMU -> timestamped samples -> raw / FIR / IIR -> normalization -> window
 
 1. Build the IMU stream and check it on the board: [`hardware/imu/`](hardware/imu/).
 2. Record the gestures: [`data/`](data/).
+3. Design the filters, train and compare the networks: [`training/`](training/).
 
 The next steps are added as each part is finished.
