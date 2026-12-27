@@ -1,10 +1,61 @@
 # Training
 
-- `preprocessing/`: filtering, normalization, windowing and spike encoding, shared by both models.
-- `cnn/`: CNN model and training code.
-- `snn/`: SNN model and training code.
-- `configs/`: one configuration per experiment.
-- `weights/`: trained weights, and the quantized versions exported to hardware.
+## Run it
+
+Once, from the repository folder:
+
+```
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r training/requirements.txt
+```
+
+Then, after recording:
+
+```
+python3 training/make_split.py --test-session s3
+python3 filters/design/design_filters.py
+python3 filters/verification/verify_fixed_point.py
+python3 training/train.py --sweep
+python3 training/train.py
+python3 training/evaluate.py --part val
+python3 training/export_c.py
+```
+
+Only when all choices are final: `python3 training/evaluate.py --part test`.
+
+## What it does
+
+| Step | Choice | Why |
+| --- | --- | --- |
+| Split | `s3` is the test set, 20 % of `s1` and `s2` is validation | Tests on a session the networks never saw. Made before windows are cut |
+| Filter | raw, FIR or IIR, over the whole recording | Restarts for every recording |
+| Window | 320 samples (3.2 s), starting 0 to 0.4 s after GO in steps of 0.1 s | Holds the whole gesture. Same starts for every class, so no window is picked by hand |
+| Downsampling | every 2nd sample, 160 steps | Halves the work. The filters remove what would alias; raw data has no such protection |
+| Normalization | mean and standard deviation per channel | From training windows only |
+| Augmentation | tilt up to 10°, size and speed ±10 %, start | Training only |
+
+**CNN**, 2,813 parameters: 1-D convolutions along time, depthwise separable as in Lecture 7.
+
+**SNN**, 3,178 parameters: 12 spike lines, 64 and 32 LIF neurons, 5 outputs read from the
+mean membrane potential. Each channel gives an ON spike when it has risen by one threshold
+and an OFF spike when it has fallen by one. Trained directly with a surrogate gradient as in
+Lecture 8, not converted from the CNN. `--sweep` measures accuracy against spike count and
+picks the threshold on validation data.
+
+Both use cross-entropy, AdamW, 60 epochs and three seeds. Epoch and seed are chosen by
+validation loss. Settings are in `configs/config.json`.
+
+## Folders
+
+- `preprocessing/`: windows, normalization, augmentation and spike encoding, shared by both.
+- `cnn/`, `snn/`: the two models.
+- `quantize.py`: integer versions of both, the reference for the hardware.
+- `weights/<model>_<filter>/`: trained weights, `weights.h` and `vectors.h` for HLS.
+- `tests/`: `python3 -m pytest training/tests`. `tests/reference.c` runs both networks in C
+  and compares them with `vectors.h`. The tests use made-up data, never for results.
+
+Both networks take `short x[160][6]` and return `int score[5]`, so the accelerators can
+share one interface.
 
 Six configurations are needed, all on the same splits and windows:
 
