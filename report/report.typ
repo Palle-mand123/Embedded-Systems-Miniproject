@@ -346,7 +346,7 @@ Both accelerators are in the same bitstream, and the design meets timing at 100 
 *Improvements.* Recordings from more people would be the most useful next step. An SNN accelerator that only works when there is a spike could make use of the few spikes, and Dynamic Function eXchange could let the two networks share the same area of the FPGA. I did not do the DFX bonus task.
 
 = Use of AI
-#missing[I used the AI assistant Claude (Anthropic) throughout the project. It helped plan the work, and it wrote most of the code: the VHDL for the IMU, the two accelerators, the program on the ARM, the PC scripts, the filter design and the training. It also ran the training and the analysis, drew the figures and drafted this report. I recorded all the data, built the hardware and the software, ran and tested everything on the board, and checked the report.]
+#missing[I used the AI assistant Claude (Anthropic) throughout the project. It helped plan the work, and it wrote most of the code: the VHDL for the IMU, the two accelerators, the program on the ARM, the PC scripts, the filter design and the training. It also ran the training and the analysis, drew the figures and drafted this report. I recorded all the data, ran the builds in Vivado and Vitis, ran and tested everything on the board, and checked the report.]
 
 #text(7.8pt)[
   *References.* [1] _Mini Project_ brief, SDU 2026. [2] Course lectures 6 (filters), 7 (CNN) and 8 (SNN), SDU 2026. [3] STMicroelectronics, _LSM6DSO32_ datasheet.
