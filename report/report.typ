@@ -229,7 +229,7 @@ Every step is compared with the step before it (@verification). The Python integ
     [Whole program, simulated on a PC], [Recordings with lost samples, a gap, no data and a sensor restart.], [An error and no result in each case. Complete gestures give the reference scores.],
     [Accelerators on the board], [The same 60 windows on the FPGA and on the ARM. Incomplete and damaged recordings.], [60 of 60 identical on both. Damaged data refused, and the next recording is right.],
     [Replay on the board], [All 100 test and 40 validation recordings from the PC, through all six configurations with the final weights.], [All 4,200 results have exactly the scores of the Python reference, and all filtered samples are identical.],
-    [Live gestures], [Both networks and both filters, drawn after GO.], [#missing[Number right of number drawn.]], rule),
+    [Live gestures], [56 gestures drawn after GO with the final weights, see @live-tests.], [No samples lost. Scores identical to the Python reference every time.], rule),
   caption: [Verification steps. The C simulation and the 60 windows on the board used preliminary weights. The replay used the final ones.],
 ) <verification>])
 
@@ -280,7 +280,25 @@ Every step is compared with the step before it (@verification). The Python integ
 
 *Confusions.* The most common mistake is a triangle that is called a square, mainly on raw data (23 of 100 windows for the SNN). Both are closed shapes with corners and the same direction, and the triangles in s3 were drawn with stronger movements than in the training sessions (median peak along y 0.54 g, against 0.32 g in s1 and 0.47 g in s2). In all three CNN configurations, the same idle recording is called a line in all five windows. The SNN has no false detections in the idle recordings.
 
-*Changed execution.* These tests are separate from the test session. #missing[Drawn slower and faster, board tilted, half a gesture, and an unknown gesture.]
+== Live tests
+These tests are separate from the test session (@live-tests). In the normal round I drew five of each class with the FIR filter and two of each with the IIR filter. The only mistake was a circle that the SNN called a triangle. I had stopped a first attempt after three gestures, because the board hit a glass. In that attempt the SNN called one line a square.
+
+#figure(
+  table(columns: 4, align: (left, center, center, center),
+    rule, [*Test*], [*Gestures*], [*CNN right*], [*SNN right*], rule,
+    [Normal, FIR, 2.5 s per shape], [25], [25], [24],
+    [Normal, IIR], [10], [10], [10],
+    [Fast, 1.6 s per shape], [4], [4], [2],
+    [Slow, 3 s per shape], [4], [4], [4],
+    [Tilted 25°, IMU side down], [4], [4], [3], rule,
+    [Half a gesture], [4], [2 as intended], [4 as intended],
+    [Unknown shapes], [5], [0 rejected], [2 as idle], rule),
+  caption: [Live tests with both networks on the board. Times and angle are approximate. All but one round use the FIR filter. Fast, slow, tilted and half are one circle, square, triangle and line each.],
+) <live-tests>
+
+*Changed execution.* When the gestures were faster, slower or tilted, the CNN was right in all 12 cases and the SNN in 9. It had trouble with the fast square and triangle, and with the tilted square. The spike encoder may be the reason: it can only move one threshold per time step, so it falls behind when the signal changes quickly. In the fast round it was up to 7.5 standard deviations behind the signal (mean of the largest gap in each gesture), against 3.4 in the normal round. Four gestures per test are too few to give an accuracy.
+
+*Half and unknown gestures.* A half gesture often still gets the name of the whole one. The CNN called half a triangle a square and half a line idle. For five shapes outside the classes, the CNN always answered with a gesture (four times triangle, once square). The SNN answered idle twice. The system can therefore not be trusted to reject an unknown gesture.
 
 == Time
 #let speedup(m) = fixed(us("inference on ARM", m, "fir") / us("inference", m, "fir"), 0)
@@ -299,7 +317,7 @@ Every step is compared with the step before it (@verification). The Python integ
 
 The accelerators are about #speedup("CNN") (CNN) and #speedup("SNN") (SNN) times faster than the same code on the ARM (@timing). The CNN is almost four times faster than the SNN. The CNN needs 5,046 cycles and the SNN 21,454 (HLS), because the SNN must go through all its neurons in each of the 160 time steps. The time does not depend on the filter or on the number of spikes, since every neuron is updated in every step.
 
-*Rates.* The sensor gives 99.2 samples per second, the networks use every second one (49.6 per second), and one window is 160 SNN time steps. The calculation could handle about #per-second("CNN") CNN or #per-second("SNN") SNN windows per second. The real limit is the gesture: the live window ends 3.4 s after GO, so there is one prediction per gesture. The filter delay of about 0.1 s moves the signal inside the window but does not make the answer later. After the last sample, the CNN answer is ready in about 112 µs, and the SNN answer, which is calculated after it, in 334 µs (median of 6 live gestures). Sending the two result lines takes 20.7 ms, so the UART is by far the slowest step after the gesture.
+*Rates.* The sensor gives 99.2 samples per second, the networks use every second one (49.6 per second), and one window is 160 SNN time steps. The calculation could handle about #per-second("CNN") CNN or #per-second("SNN") SNN windows per second. The real limit is the gesture: the live window ends 3.4 s after GO, so there is one prediction per gesture. The filter delay of about 0.1 s moves the signal inside the window but does not make the answer later. After the last sample, the CNN answer is ready in about 112 µs, and the SNN answer, which is calculated after it, in 334 µs (median of 56 live gestures). Sending the two result lines takes 21 ms on average, so the UART is by far the slowest step after the gesture.
 
 == FPGA resources, power and operations
 #figure(
@@ -334,7 +352,7 @@ Both accelerators are in the same bitstream, and the design meets timing at 100 
 } My accelerator does not skip the neurons without spikes, so few spikes do not save time here, and they are not proof of lower energy.
 
 = Discussion and conclusion
-*CNN or SNN?* On this board the CNN is about four times faster and has about four times lower estimated energy per inference. The SNN uses 2 instead of 90 DSP blocks for a similar number of LUTs, which matters if the DSP blocks are needed for something else. Both are far faster than needed for one gesture every few seconds. The accuracy is about the same: #pct(row("cnn", "fir").accuracy) for the CNN and #pct(row("snn", "fir").accuracy) for the SNN with the FIR filter, with overlapping intervals. For this system I prefer the CNN with the FIR filter. The SNN would be the better choice if the FPGA had few free DSP blocks.
+*CNN or SNN?* On this board the CNN is about four times faster and has about four times lower estimated energy per inference. The SNN uses 2 instead of 90 DSP blocks for a similar number of LUTs, which matters if the DSP blocks are needed for something else. Both are far faster than needed for one gesture every few seconds. The accuracy is about the same: #pct(row("cnn", "fir").accuracy) for the CNN and #pct(row("snn", "fir").accuracy) for the SNN with the FIR filter, with overlapping intervals. In the small live tests, the CNN also handled fast and tilted gestures better. For this system I prefer the CNN with the FIR filter. The SNN would be the better choice if the FPGA had few free DSP blocks.
 
 *Limitations.*
 - One person made all recordings, so nothing is known about other users.
