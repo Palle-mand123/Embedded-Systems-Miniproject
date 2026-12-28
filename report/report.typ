@@ -228,14 +228,14 @@ Every step is compared with the step before it (@verification). The Python integ
     [Accelerators, HLS C simulation], [10 windows per configuration against Python. Damaged weights, wrong order and unknown commands.], [All scores and spike counts identical. All errors refused.],
     [Whole program, simulated on a PC], [Recordings with lost samples, a gap, no data and a sensor restart.], [An error and no result in each case. Complete gestures give the reference scores.],
     [Accelerators on the board], [The same 60 windows on the FPGA and on the ARM. Incomplete and damaged recordings.], [60 of 60 identical on both. Damaged data refused, and the next recording is right.],
-    [Replay of session s3 on the board], [All test recordings from the PC through all six configurations.], [#missing[Agreement with the Python reference.]],
+    [Replay on the board], [All 100 test and 40 validation recordings from the PC, through all six configurations with the final weights.], [All 4,200 results have exactly the scores of the Python reference, and all filtered samples are identical.],
     [Live gestures], [Both networks and both filters, drawn after GO.], [#missing[Number right of number drawn.]], rule),
-  caption: [Verification steps. The accelerator tests used preliminary weights, #missing[to be repeated with the final weights].],
+  caption: [Verification steps. The C simulation and the 60 windows on the board used preliminary weights. The replay used the final ones.],
 ) <verification>])
 
 = Results
 == Recognition
-@accuracy and @confusion show all test windows, including idle, with the integer networks that run on the board. The five windows from one recording are almost copies of each other, so the 95 % interval is calculated by drawing whole recordings again at random.
+@accuracy and @confusion show all test windows, including idle, with the integer networks. The board gives exactly the same results in the replay. The five windows from one recording are almost copies of each other, so the 95 % interval is calculated by drawing whole recordings again at random.
 
 #figure(
   table(columns: 6, align: (left, left, ..(center,) * 4),
