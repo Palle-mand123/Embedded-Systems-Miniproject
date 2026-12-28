@@ -91,8 +91,8 @@ python3 training/pack_params.py
 ```
 
 This writes `board/gesture/network_params.h`. Commit it, then run `./build.sh app` and
-`./build.sh run`. The bitstream stays the same. The weights there now are **preliminary**,
-trained on 80 recordings from `s1`. The board shows this when it starts.
+`./build.sh run`. The bitstream stays the same. The weights there now are the **final** ones,
+trained on `s1` and `s2`. The board shows this when it starts.
 
 ## Without a board
 

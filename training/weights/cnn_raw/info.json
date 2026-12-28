@@ -1,0 +1,92 @@
+{
+ "model": "cnn",
+ "filter": "raw",
+ "parameters": 2813,
+ "normalization": {
+  "mean": [
+   50,
+   -372,
+   -3986,
+   12,
+   -1,
+   4
+  ],
+  "gain": [
+   71852,
+   31899,
+   41362,
+   86018,
+   50884,
+   62733
+  ]
+ },
+ "chosen_seed": 0,
+ "config": {
+  "sample_rate_hz": 99.2,
+  "filter": {
+   "passband_hz": 8.0,
+   "stopband_hz": 20.0,
+   "passband_ripple_db": 0.5,
+   "stopband_attenuation_db": 40.0
+  },
+  "window": 320,
+  "stride": 10,
+  "max_start": 40,
+  "decimate": 2,
+  "cnn": {
+   "channels": [
+    16,
+    24,
+    32
+   ],
+   "dropout": 0.2,
+   "lr": 0.003
+  },
+  "snn": {
+   "hidden": [
+    64,
+    32
+   ],
+   "threshold": 0.2,
+   "surrogate_slope": 10.0,
+   "spike_penalty": 1e-05,
+   "lr": 0.003
+  },
+  "epochs": 60,
+  "batch": 64,
+  "weight_decay": 0.001,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "augment": {
+   "rotation_deg": 10.0,
+   "scale": 0.1,
+   "speed": 0.1
+  }
+ },
+ "seeds": {
+  "0": {
+   "epoch": 46,
+   "train_loss": 0.0052,
+   "val_loss": 0.0021,
+   "val_accuracy": 1.0,
+   "seconds": 8.3
+  },
+  "1": {
+   "epoch": 52,
+   "train_loss": 0.0024,
+   "val_loss": 0.0026,
+   "val_accuracy": 1.0,
+   "seconds": 10.7
+  },
+  "2": {
+   "epoch": 58,
+   "train_loss": 0.0023,
+   "val_loss": 0.0616,
+   "val_accuracy": 0.985,
+   "seconds": 10.6
+  }
+ }
+}

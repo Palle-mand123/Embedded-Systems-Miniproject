@@ -69,5 +69,9 @@ One CSV file per recording, `<label>_<session>_<user>_<number>.csv`. Lines start
 
 The measured sampling rate is 99.2 Hz. The sensor's nominal rate is 104 Hz.
 
-To document here after recording: a photo of how the board is held, and class counts per
-session.
+Recorded: `s1` on 27 December, `s2` and `s3` on 28 December 2026, all by one user. Each has
+20 recordings of every label, 416 samples (4.2 s) each. `splits/split.json` puts 160 in
+training, 40 in validation and the 100 from `s3` in the test set. `s3` was recorded about 40
+minutes after `s2`, so the test shows a new session but not a new day or a new user.
+
+To document here: a photo of how the board is held.
