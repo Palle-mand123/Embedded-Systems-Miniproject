@@ -59,7 +59,7 @@
 ]
 
 = Overview
-The system recognises gestures that are drawn in the air with an IMU: a circle, a square, a triangle, a straight line, or no gesture (idle). The FPGA reads the IMU, the ARM processor filters the samples, and two accelerators in the FPGA classify the gesture: a convolutional neural network (CNN) and a spiking neural network (SNN). Both answers are sent to a PC over UART (@system). I compare the two networks on raw, FIR-filtered and IIR-filtered data, which gives six configurations.
+The system recognises gestures that are drawn by moving an IMU: a circle, a square, a triangle, a straight line, or no gesture (idle). The FPGA reads the IMU, the ARM processor filters the samples, and two accelerators in the FPGA classify the gesture: a convolutional neural network (CNN) and a spiking neural network (SNN). Both answers are sent to a PC over UART (@system). I compare the two networks on raw, FIR-filtered and IIR-filtered data, which gives six configurations.
 
 On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and one SNN inference #time("inference", "SNN", "fir") µs. #missing[Accuracy of both networks, chosen filter and main conclusion.]
 
@@ -80,7 +80,7 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
   caption: [How the board is held, and the five classes. The red dot is the start.],
 ) <gestures>
 
-*Gestures.* The board is held flat with the same edge towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along y (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
+*Gestures.* The board is held flat with the same edge towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
 
 #figure(
   table(columns: 5, align: (left, left, center, center, left),
