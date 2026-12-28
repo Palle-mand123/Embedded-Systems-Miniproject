@@ -1,0 +1,479 @@
+[
+ {
+  "model": "cnn",
+  "filter": "raw",
+  "windows": 200,
+  "recordings": 40,
+  "accuracy": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    40,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "accuracy_interval_95": [
+   1.0,
+   1.0
+  ],
+  "recording_accuracy": 1.0,
+  "idle_false_detections": 0.0,
+  "float_accuracy": 1.0,
+  "float_integer_agreement": 1.0,
+  "parameters": 2813,
+  "float_accuracy_all_seeds": [
+   1.0,
+   1.0,
+   0.985
+  ],
+  "multiplications": 104560
+ },
+ {
+  "model": "cnn",
+  "filter": "fir",
+  "windows": 200,
+  "recordings": 40,
+  "accuracy": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    40,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "accuracy_interval_95": [
+   1.0,
+   1.0
+  ],
+  "recording_accuracy": 1.0,
+  "idle_false_detections": 0.0,
+  "float_accuracy": 1.0,
+  "float_integer_agreement": 1.0,
+  "parameters": 2813,
+  "float_accuracy_all_seeds": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "multiplications": 104560
+ },
+ {
+  "model": "cnn",
+  "filter": "iir",
+  "windows": 200,
+  "recordings": 40,
+  "accuracy": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    40,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "accuracy_interval_95": [
+   1.0,
+   1.0
+  ],
+  "recording_accuracy": 1.0,
+  "idle_false_detections": 0.0,
+  "float_accuracy": 1.0,
+  "float_integer_agreement": 1.0,
+  "parameters": 2813,
+  "float_accuracy_all_seeds": [
+   0.985,
+   1.0,
+   0.98
+  ],
+  "multiplications": 104560
+ },
+ {
+  "model": "snn",
+  "filter": "raw",
+  "windows": 200,
+  "recordings": 40,
+  "accuracy": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    40,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "accuracy_interval_95": [
+   1.0,
+   1.0
+  ],
+  "recording_accuracy": 1.0,
+  "idle_false_detections": 0.0,
+  "float_accuracy": 1.0,
+  "float_integer_agreement": 1.0,
+  "parameters": 3178,
+  "float_accuracy_all_seeds": [
+   1.0,
+   0.985,
+   0.995
+  ],
+  "threshold": 0.2,
+  "time_steps": 160,
+  "spikes_per_window": {
+   "input": 466.7,
+   "hidden1": 621.6,
+   "hidden2": 488.1
+  },
+  "firing_rate": {
+   "input": 0.2431,
+   "hidden1": 0.0607,
+   "hidden2": 0.0953
+  },
+  "synaptic_additions": 52198,
+  "neuron_updates": 16160
+ },
+ {
+  "model": "snn",
+  "filter": "fir",
+  "windows": 200,
+  "recordings": 40,
+  "accuracy": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    40,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "accuracy_interval_95": [
+   1.0,
+   1.0
+  ],
+  "recording_accuracy": 1.0,
+  "idle_false_detections": 0.0,
+  "float_accuracy": 1.0,
+  "float_integer_agreement": 1.0,
+  "parameters": 3178,
+  "float_accuracy_all_seeds": [
+   1.0,
+   0.96,
+   0.97
+  ],
+  "threshold": 0.1,
+  "time_steps": 160,
+  "spikes_per_window": {
+   "input": 650.3,
+   "hidden1": 762.1,
+   "hidden2": 520.1
+  },
+  "firing_rate": {
+   "input": 0.3387,
+   "hidden1": 0.0744,
+   "hidden2": 0.1016
+  },
+  "synaptic_additions": 68607,
+  "neuron_updates": 16160
+ },
+ {
+  "model": "snn",
+  "filter": "iir",
+  "windows": 200,
+  "recordings": 40,
+  "accuracy": 0.985,
+  "precision": {
+   "circle": 0.9756,
+   "square": 0.975,
+   "triangle": 0.9744,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 0.975,
+   "triangle": 0.95,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    39,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    38,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "accuracy_interval_95": [
+   0.965,
+   1.0
+  ],
+  "recording_accuracy": 1.0,
+  "idle_false_detections": 0.0,
+  "float_accuracy": 0.985,
+  "float_integer_agreement": 1.0,
+  "parameters": 3178,
+  "float_accuracy_all_seeds": [
+   0.985,
+   0.965,
+   0.98
+  ],
+  "threshold": 0.3,
+  "time_steps": 160,
+  "spikes_per_window": {
+   "input": 311.1,
+   "hidden1": 571.6,
+   "hidden2": 516.8
+  },
+  "firing_rate": {
+   "input": 0.162,
+   "hidden1": 0.0558,
+   "hidden2": 0.1009
+  },
+  "synaptic_additions": 40785,
+  "neuron_updates": 16160
+ }
+]
