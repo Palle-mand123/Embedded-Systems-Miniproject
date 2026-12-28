@@ -71,22 +71,22 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 = Gestures and dataset
 *Sensor.* The LSM6DSO32 measures acceleration (±8 g) and rotation rate (±1000 dps) on three axes each, and all six channels are used. It is set to 104 Hz. The timestamps from the FPGA show that the real rate is 99.2 Hz, so the filters are designed for 99.2 Hz.
 
-*Difference from the brief.* The brief describes an IMU mounted on the hand. My IMU is plugged directly into the PMOD B connector and I had no wires to extend it, so I move the *whole board* by hand. The board is heavier than a sensor, so the movements are probably slower and smoother than with a sensor on the hand.
+*Difference from the brief.* The brief describes an IMU mounted on the hand. My IMU is plugged directly into the PMOD B connector and I had no wires to extend it, so I taped the PYNQ-Z2 to a larger wooden board and made the gestures by moving *the whole board* with both hands (@gestures). This is heavier than a sensor, so the movements are probably slower and smoother than with a sensor on the hand.
 
 #figure(
-  grid(columns: (3.1cm, 1fr), gutter: 5pt, align: horizon,
-    rect(width: 100%, height: 2.6cm, fill: rgb("#ffe45c"), stroke: none, align(center + horizon, text(7.5pt)[Photo: how the board is held])),
+  grid(columns: (3.6cm, 1fr), gutter: 5pt, align: horizon,
+    image("figures/setup.jpg", width: 100%),
     image("figures/gestures.pdf", width: 100%)),
-  caption: [How the board is held, and the five classes. The red dot is the start.],
+  caption: [Left: the PYNQ-Z2 taped to the wooden board, with the IMU at its right edge. Right: the five classes. The red dot is the start.],
 ) <gestures>
 
-*Gestures.* The board is held flat with the same edge towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
+*Gestures.* The board is held flat, with the buttons of the PYNQ-Z2 towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
 
 #figure(
   table(columns: 5, align: (left, left, center, center, left),
     rule, [*Session*], [*Recorded*], [*Per class*], [*Total*], [*Used for*], rule,
-    [s1], [27/12, 19:27 to 19:45], [20], [100], [80 training, 20 validation],
-    [s2], [28/12, 14:05 to 14:21], [20], [100], [80 training, 20 validation],
+    [s1], [27/12, 19:27 to 19:45], [20], [100], [80 train., 20 valid.],
+    [s2], [28/12, 14:05 to 14:21], [20], [100], [80 train., 20 valid.],
     [s3], [28/12, 15:12 to 15:29], [20], [100], [test only], rule),
   caption: [Recordings. All five classes have the same number, and one person made all of them.],
 ) <data>
@@ -337,7 +337,7 @@ Both accelerators are in the same bitstream, and the design meets timing at 100 
 
 *Limitations.*
 - One person made all recordings, so nothing is known about other users.
-- The whole board is moved, not a sensor on the hand.
+- The FPGA board is moved on a wooden board, not a sensor on the hand.
 - The networks always choose one of the five classes. An unknown or half-finished gesture also gets one of these names, because there is no "unknown" answer.
 - Recognition starts on a signal. Idle has only been tested after GO, not during a long time without gestures.
 - Energy is estimated by Vivado and not measured.
