@@ -11,17 +11,18 @@ Rules from the brief:
 
 ## Gestures
 
-The IMU is plugged straight into the board, so the **whole board is moved** by hand.
+The IMU is plugged straight into the PYNQ-Z2, so the PYNQ-Z2 is taped to a larger wooden
+board and the **whole board is moved** with both hands.
 The brief describes a hand-mounted sensor; the report must state this difference.
 
-Hold the board flat, the same way every time: same side up, same edge towards you. Draw
+Hold the board flat, the same way every time: same side up, buttons towards you. Draw
 about 30 cm wide in about 2 seconds. Make the same movements in every session:
 
 - `circle`, `square` and `triangle` are drawn upright, as if on a wall. This is read from
   the `s1` signals, which move mainly on the sensor's y and z axes.
 - `line` goes sideways along the table surface, on the y axis.
 
-(To fill in: a photo of the hold.)
+![The PYNQ-Z2 taped to a wooden board, with the IMU at its right edge](../report/figures/setup.jpg)
 
 | Label | Movement |
 | --- | --- |
@@ -71,7 +72,5 @@ The measured sampling rate is 99.2 Hz. The sensor's nominal rate is 104 Hz.
 
 Recorded: `s1` on 27 December, `s2` and `s3` on 28 December 2026, all by one user. Each has
 20 recordings of every label, 416 samples (4.2 s) each. `splits/split.json` puts 160 in
-training, 40 in validation and the 100 from `s3` in the test set. `s3` was recorded about 40
+training, 40 in validation and the 100 from `s3` in the test set. `s3` was recorded about 50
 minutes after `s2`, so the test shows a new session but not a new day or a new user.
-
-To document here: a photo of how the board is held.

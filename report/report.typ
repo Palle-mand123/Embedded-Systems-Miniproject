@@ -36,6 +36,7 @@
 #set heading(numbering: "1.1")
 #show heading.where(level: 1): it => block(above: 0.85em, below: 0.45em, text(10.5pt, it))
 #show heading.where(level: 2): it => block(above: 0.7em, below: 0.4em, text(9.3pt, it))
+#show raw.where(block: true): set block(breakable: false)
 #show raw: set text(font: "DejaVu Sans Mono", size: 7pt)
 #set figure(gap: 0.45em)
 #show figure: set block(above: 0.7em, below: 0.8em)
@@ -55,13 +56,13 @@
   #v(-0.2em)
   #text(8.5pt)[Patrick Ørsted Povey Andersen · Board: PYNQ-Z2 (xc7z020clg400-1) · Tools: Vivado, Vitis and Vitis HLS 2026.1 \
     Code and data: #link("https://github.com/Palle-mand123/Embedded-Systems-Miniproject") · Video: #missing[YouTube link] \
-    AI has been used: #missing[planning, code, analysis scripts and report draft (Patrick to confirm the wording)]]
+    AI has been used for planning, code, analysis and the report text, see the last section]
 ]
 
 = Overview
 The system recognises gestures that are drawn by moving an IMU: a circle, a square, a triangle, a straight line, or no gesture (idle). The FPGA reads the IMU, the ARM processor filters the samples, and two accelerators in the FPGA classify the gesture: a convolutional neural network (CNN) and a spiking neural network (SNN). Both answers are sent to a PC over UART (@system). I compare the two networks on raw, FIR-filtered and IIR-filtered data, which gives six configurations.
 
-On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and one SNN inference #time("inference", "SNN", "fir") µs. #missing[Accuracy of both networks, chosen filter and main conclusion.]
+On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and one SNN inference #time("inference", "SNN", "fir") µs. On a test session that was not used for training or any choice, the CNN is right in #pct(row("cnn", "fir").accuracy) and the SNN in #pct(row("snn", "fir").accuracy) of the FIR-filtered windows. This difference is too small to say that one is more accurate, so I prefer the CNN for its speed.
 
 #place(top, scope: "parent", float: true, clearance: 0.8em, [#figure(
   image("figures/system.pdf", width: 100%),
@@ -71,22 +72,22 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 = Gestures and dataset
 *Sensor.* The LSM6DSO32 measures acceleration (±8 g) and rotation rate (±1000 dps) on three axes each, and all six channels are used. It is set to 104 Hz. The timestamps from the FPGA show that the real rate is 99.2 Hz, so the filters are designed for 99.2 Hz.
 
-*Difference from the brief.* The brief describes an IMU mounted on the hand. My IMU is plugged directly into the PMOD B connector and I had no wires to extend it, so I move the *whole board* by hand. The board is heavier than a sensor, so the movements are probably slower and smoother than with a sensor on the hand.
+*Difference from the brief.* The brief describes an IMU mounted on the hand. My IMU is plugged directly into the PMOD B connector and I had no wires to extend it, so I taped the PYNQ-Z2 to a larger wooden board and made the gestures by moving *the whole board* with both hands (@gestures). This is heavier than a sensor, so the movements are probably slower and smoother than with a sensor on the hand.
 
 #figure(
-  grid(columns: (3.1cm, 1fr), gutter: 5pt, align: horizon,
-    rect(width: 100%, height: 2.6cm, fill: rgb("#ffe45c"), stroke: none, align(center + horizon, text(7.5pt)[Photo: how the board is held])),
+  grid(columns: (3.6cm, 1fr), gutter: 5pt, align: horizon,
+    image("figures/setup.jpg", width: 100%),
     image("figures/gestures.pdf", width: 100%)),
-  caption: [How the board is held, and the five classes. The red dot is the start.],
+  caption: [Left: the PYNQ-Z2 taped to the wooden board, with the IMU at its right edge. Right: the five classes. The red dot is the start.],
 ) <gestures>
 
-*Gestures.* The board is held flat with the same edge towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
+*Gestures.* The board is held flat, with the buttons of the PYNQ-Z2 towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
 
 #figure(
   table(columns: 5, align: (left, left, center, center, left),
     rule, [*Session*], [*Recorded*], [*Per class*], [*Total*], [*Used for*], rule,
-    [s1], [27/12, 19:27 to 19:45], [20], [100], [80 training, 20 validation],
-    [s2], [28/12, 14:05 to 14:21], [20], [100], [80 training, 20 validation],
+    [s1], [27/12, 19:27 to 19:45], [20], [100], [80 train., 20 valid.],
+    [s2], [28/12, 14:05 to 14:21], [20], [100], [80 train., 20 valid.],
     [s3], [28/12, 15:12 to 15:29], [20], [100], [test only], rule),
   caption: [Recordings. All five classes have the same number, and one person made all of them.],
 ) <data>
@@ -100,7 +101,7 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 = FIR and IIR filters
 *Specification.* Both filters are low-pass filters with the same specification: at most 0.5 dB change up to 8 Hz and at least 40 dB attenuation from 20 Hz. In the 160 gestures from s1 and s2, 95 % of the signal power is below 6.6 Hz in all channels, except ax (12 Hz) and, for the line, az (13 Hz). Those two are not drawing directions. The stopband must start below 24.8 Hz, because keeping every second sample would otherwise fold higher frequencies into the signal. The raw path has no such protection.
 
-#figure(
+#figure(placement: auto,
   table(columns: (auto, 1fr, 1fr), align: left + top,
     rule, [], [*FIR*], [*IIR*], rule,
     [Type], [equiripple, 19 taps], [Butterworth, order 6, three second-order sections],
@@ -124,7 +125,7 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 
 *Stability.* After rounding the coefficients, the poles of the three IIR sections have radius 0.54, 0.66 and 0.86. All are below 1, so the filter is stable.
 
-*Choice for live use.* #missing[FIR or IIR, chosen from validation accuracy, delay and cost.]
+*Choice for live use.* I chose the FIR before looking at the test session. The validation data does not separate the filters: both networks get all FIR windows right, and only the SNN with IIR makes mistakes (98.5 %). The FIR delays all frequencies equally and changes the movement less. It costs up to 30 ms more delay than the IIR and 1.2 µs more ARM time per sample, and neither matters here.
 
 #place(top, scope: "parent", float: true, clearance: 0.8em, [#figure(
   image("figures/filters.pdf", width: 100%),
@@ -159,7 +160,7 @@ Here $m$ is the membrane potential, $s_i$ are the input spikes and $beta$ is the
 
 *Training.* The SNN is trained directly, not converted from the CNN as in my Assignment 2. A spike has no useful derivative, so the backward pass uses the smooth function $1 \/ (1 + 10 |u - 1|)^2$ instead (surrogate gradient). A small penalty on the number of hidden spikes is added to the loss.
 
-*Trade-off.* A lower encoding threshold gives more spikes and more detail. I trained the SNN with six thresholds and use the largest one whose validation accuracy is within one point of the best (@sweep).
+*Trade-off.* A lower encoding threshold gives more spikes and more detail. I trained the SNN with six thresholds and use the largest one whose validation accuracy is within one point of the best (@sweep). A threshold of 0.8 gives about eight times fewer input spikes than 0.05, but costs 5 to 9 points of accuracy. The chosen thresholds differ, so the spike counts of the three filters cannot be compared directly.
 
 #let thresholds = (0.05, 0.1, 0.2, 0.3, 0.5, 0.8)
 #figure(
@@ -169,7 +170,7 @@ Here $m$ is the membrane potential, $s_i$ are the input spikes and $beta$ is the
       pct(sweep.find(r => r.filter == f and r.threshold == t).val_accuracy, digits: 0) }))).flatten(),
     ..filters.map(f => ([Input spikes, #filter-name.at(f)], ..thresholds.map(t => if sweep == none { missing[–] } else {
       str(calc.round(sweep.find(r => r.filter == f and r.threshold == t).input_spikes)) }))).flatten(), rule),
-  caption: [SNN on validation data: accuracy and input spikes per window for each encoding threshold.],
+  caption: [SNN on validation data, one seed: accuracy and input spikes per window for each encoding threshold. Chosen: 0.2 for raw, 0.1 for FIR and 0.3 for IIR.],
 ) <sweep>
 
 == Integer versions
@@ -275,9 +276,9 @@ Every step is compared with the step before it (@verification). The Python integ
   caption: [Confusion matrices for the test session: true class in rows, predicted class in columns (circle, square, triangle, line, idle), number of windows. The last column is recall and the last row precision, in %. #if test == none { missing[Waiting for the final training.] }],
 ) <confusion>])
 
-*Effect of the filters.* #missing[Raw against FIR and IIR for each network, and whether the difference is larger than the interval.]
+*Effect of the filters.* Both networks are 2.8 to 4 points better with a filter than on raw data, and FIR and IIR are almost equal. I cannot be sure of these differences, because the intervals overlap. The random seed also matters: the three seeds give 95.8 to 99.4 % (raw), 96.6 to 98.8 % (FIR) and 95.2 to 100 % (IIR) for the CNN, and 94.4 to 97.8 %, 96.4 to 97.6 % and 93.2 to 98.6 % for the SNN. One reason for the small effect may be that the noise of the still sensor is about 1.5 mg, while the gestures reach 200 to 800 mg.
 
-*Confusions.* #missing[Which gestures are mixed up, and why.]
+*Confusions.* The most common mistake is a triangle that is called a square, mainly on raw data (23 of 100 windows for the SNN). Both are closed shapes with corners and the same direction, and the triangles in s3 were drawn with stronger movements than in the training sessions (median peak along y 0.54 g, against 0.32 g in s1 and 0.47 g in s2). In all three CNN configurations, the same idle recording is called a line in all five windows. The SNN has no false detections in the idle recordings.
 
 *Changed execution.* These tests are separate from the test session. #missing[Drawn slower and faster, board tilted, half a gesture, and an unknown gesture.]
 
@@ -304,7 +305,7 @@ The accelerators are about #speedup("CNN") (CNN) and #speedup("SNN") (SNN) times
 #figure(
   table(columns: 3, align: (left, right, right),
     rule, [], [*CNN*], [*SNN*], rule,
-    [Accuracy on s3, chosen filter], [#missing[–]], [#missing[–]],
+    [Accuracy on s3 with FIR], [#pct(row("cnn", "fir").accuracy)], [#pct(row("snn", "fir").accuracy)],
     [Trained parameters], [2,813], [3,178],
     [Stored parameters], [5,636 bytes], [6,558 bytes],
     [Membrane state], [none], [101 × 32 bits],
@@ -318,7 +319,7 @@ The accelerators are about #speedup("CNN") (CNN) and #speedup("SNN") (SNN) times
     [FF, of 106,400], [7,701 (13,753)], [8,226 (9,342)],
     [BRAM18, of 280], [18 (17)], [24 (25)],
     [DSP, of 220], [90 (83)], [2 (2)],
-    [Dynamic power, Vivado estimate], [0.081 W], [0.089 W],
+    [Dynamic power, estimate], [0.081 W], [0.089 W],
     [Energy per inference, estimate], [#fixed(0.081 * us("inference", "CNN", "fir"), 1) µJ], [#fixed(0.089 * us("inference", "SNN", "fir"), 1) µJ], rule),
   caption: [CNN and SNN side by side. FPGA clock 100 MHz, one window at a time. The filter runs on the ARM and uses no FPGA resources. FPGA resources are after implementation, with the HLS estimate in brackets.],
 ) <compare>
@@ -329,20 +330,23 @@ Both accelerators are in the same bitstream, and the design meets timing at 100 
 
 *Operations and spikes.* The CNN always does 104,560 multiplications per window. The SNN always does 16,160 neuron updates, plus one addition for each spike and each neuron that receives it. #if test == none [#missing[Input and hidden spikes per window, and additions.]] else {
   let r = row("snn", "fir")
-  [With FIR data it has #calc.round(r.spikes_per_window.input) input spikes and #calc.round(r.spikes_per_window.hidden1 + r.spikes_per_window.hidden2) hidden spikes per window on average, which gives #r.synaptic_additions additions.]
+  [With FIR data it has #calc.round(r.spikes_per_window.input) input spikes and #fixed(r.spikes_per_window.hidden1 + r.spikes_per_window.hidden2, 0) hidden spikes per window on average, which gives #fixed(r.synaptic_additions, 0) additions.]
 } My accelerator does not skip the neurons without spikes, so few spikes do not save time here, and they are not proof of lower energy.
 
 = Discussion and conclusion
-*CNN or SNN?* On this board the CNN is about four times faster and has about four times lower estimated energy per inference. The SNN uses 2 instead of 90 DSP blocks for a similar number of LUTs, which matters if the DSP blocks are needed for something else. Both are far faster than needed for one gesture every few seconds. #missing[Accuracy and the final choice.]
+*CNN or SNN?* On this board the CNN is about four times faster and has about four times lower estimated energy per inference. The SNN uses 2 instead of 90 DSP blocks for a similar number of LUTs, which matters if the DSP blocks are needed for something else. Both are far faster than needed for one gesture every few seconds. The accuracy is about the same: #pct(row("cnn", "fir").accuracy) for the CNN and #pct(row("snn", "fir").accuracy) for the SNN with the FIR filter, with overlapping intervals. For this system I prefer the CNN with the FIR filter. The SNN would be the better choice if the FPGA had few free DSP blocks.
 
 *Limitations.*
 - One person made all recordings, so nothing is known about other users.
-- The whole board is moved, not a sensor on the hand.
+- The FPGA board is moved on a wooden board, not a sensor on the hand.
 - The networks always choose one of the five classes. An unknown or half-finished gesture also gets one of these names, because there is no "unknown" answer.
 - Recognition starts on a signal. Idle has only been tested after GO, not during a long time without gestures.
 - Energy is estimated by Vivado and not measured.
 
 *Improvements.* Recordings from more people would be the most useful next step. An SNN accelerator that only works when there is a spike could make use of the few spikes, and Dynamic Function eXchange could let the two networks share the same area of the FPGA. I did not do the DFX bonus task.
+
+= Use of AI
+#missing[I used the AI assistant Claude (Anthropic) throughout the project. It helped plan the work, and it wrote most of the code: the VHDL for the IMU, the two accelerators, the program on the ARM, the PC scripts, the filter design and the training. It also ran the training and the analysis, drew the figures and drafted this report. I recorded all the data, ran the builds in Vivado and Vitis, ran and tested everything on the board, and checked the report.]
 
 #text(7.8pt)[
   *References.* [1] _Mini Project_ brief, SDU 2026. [2] Course lectures 6 (filters), 7 (CNN) and 8 (SNN), SDU 2026. [3] STMicroelectronics, _LSM6DSO32_ datasheet.
