@@ -1,0 +1,524 @@
+[
+ {
+  "model": "CNN",
+  "filter": "raw",
+  "windows": 500,
+  "accuracy": 0.958,
+  "same_prediction": 1.0,
+  "same_scores": 1.0,
+  "precision": {
+   "circle": 0.9524,
+   "square": 0.9091,
+   "triangle": 1.0,
+   "line": 0.9434,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 0.85,
+   "line": 1.0,
+   "idle": 0.94
+  },
+  "confusion": [
+   [
+    100,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    5,
+    10,
+    85,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    100,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    6,
+    94
+   ]
+  ],
+  "spikes": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "times": {
+   "prepare_us": {
+    "runs": 500,
+    "mean": 41.02,
+    "sd": 1.54,
+    "min": 37.75,
+    "max": 42.29
+   },
+   "transfer_us": {
+    "runs": 500,
+    "mean": 13.85,
+    "sd": 0.09,
+    "min": 13.78,
+    "max": 14.3
+   },
+   "inference_us": {
+    "runs": 500,
+    "mean": 55.82,
+    "sd": 0.18,
+    "min": 55.61,
+    "max": 56.07
+   }
+  }
+ },
+ {
+  "model": "CNN",
+  "filter": "fir",
+  "windows": 500,
+  "accuracy": 0.986,
+  "same_prediction": 1.0,
+  "same_scores": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 0.9429,
+   "idle": 0.9896
+  },
+  "recall": {
+   "circle": 0.99,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 0.99,
+   "idle": 0.95
+  },
+  "confusion": [
+   [
+    99,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    100,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    99,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    5,
+    95
+   ]
+  ],
+  "spikes": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "times": {
+   "prepare_us": {
+    "runs": 500,
+    "mean": 41.47,
+    "sd": 1.02,
+    "min": 37.77,
+    "max": 42.37
+   },
+   "transfer_us": {
+    "runs": 500,
+    "mean": 13.85,
+    "sd": 0.08,
+    "min": 13.77,
+    "max": 14.32
+   },
+   "inference_us": {
+    "runs": 500,
+    "mean": 55.82,
+    "sd": 0.18,
+    "min": 55.6,
+    "max": 56.06
+   }
+  }
+ },
+ {
+  "model": "CNN",
+  "filter": "iir",
+  "windows": 500,
+  "accuracy": 0.988,
+  "same_prediction": 1.0,
+  "same_scores": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 0.9901,
+   "line": 0.9524,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 0.99,
+   "square": 1.0,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 0.95
+  },
+  "confusion": [
+   [
+    99,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    100,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    100,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    5,
+    95
+   ]
+  ],
+  "spikes": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "times": {
+   "prepare_us": {
+    "runs": 500,
+    "mean": 41.43,
+    "sd": 1.11,
+    "min": 37.76,
+    "max": 42.2
+   },
+   "transfer_us": {
+    "runs": 500,
+    "mean": 13.86,
+    "sd": 0.11,
+    "min": 13.78,
+    "max": 14.31
+   },
+   "inference_us": {
+    "runs": 500,
+    "mean": 55.83,
+    "sd": 0.18,
+    "min": 55.61,
+    "max": 56.06
+   }
+  }
+ },
+ {
+  "model": "SNN",
+  "filter": "raw",
+  "windows": 500,
+  "accuracy": 0.944,
+  "same_prediction": 1.0,
+  "same_scores": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 0.813,
+   "triangle": 0.939,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 0.95,
+   "square": 1.0,
+   "triangle": 0.77,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    95,
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    23,
+    77,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    100,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    100
+   ]
+  ],
+  "spikes": [
+   419.2,
+   609.9,
+   487.3
+  ],
+  "times": {
+   "prepare_us": {
+    "runs": 500,
+    "mean": 41.02,
+    "sd": 1.54,
+    "min": 37.75,
+    "max": 42.29
+   },
+   "transfer_us": {
+    "runs": 500,
+    "mean": 10.74,
+    "sd": 0.08,
+    "min": 10.66,
+    "max": 11.2
+   },
+   "inference_us": {
+    "runs": 500,
+    "mean": 210.38,
+    "sd": 0.03,
+    "min": 210.31,
+    "max": 210.49
+   }
+  }
+ },
+ {
+  "model": "SNN",
+  "filter": "fir",
+  "windows": 500,
+  "accuracy": 0.976,
+  "same_prediction": 1.0,
+  "same_scores": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 0.9434,
+   "triangle": 0.9495,
+   "line": 1.0,
+   "idle": 0.9901
+  },
+  "recall": {
+   "circle": 0.95,
+   "square": 1.0,
+   "triangle": 0.94,
+   "line": 0.99,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    95,
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    6,
+    94,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    99,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    100
+   ]
+  ],
+  "spikes": [
+   566.7,
+   683.6,
+   474.1
+  ],
+  "times": {
+   "prepare_us": {
+    "runs": 500,
+    "mean": 41.47,
+    "sd": 1.02,
+    "min": 37.77,
+    "max": 42.37
+   },
+   "transfer_us": {
+    "runs": 500,
+    "mean": 10.75,
+    "sd": 0.1,
+    "min": 10.66,
+    "max": 11.2
+   },
+   "inference_us": {
+    "runs": 500,
+    "mean": 210.38,
+    "sd": 0.04,
+    "min": 210.3,
+    "max": 210.49
+   }
+  }
+ },
+ {
+  "model": "SNN",
+  "filter": "iir",
+  "windows": 500,
+  "accuracy": 0.984,
+  "same_prediction": 1.0,
+  "same_scores": 1.0,
+  "precision": {
+   "circle": 1.0,
+   "square": 0.9259,
+   "triangle": 1.0,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "recall": {
+   "circle": 1.0,
+   "square": 1.0,
+   "triangle": 0.92,
+   "line": 1.0,
+   "idle": 1.0
+  },
+  "confusion": [
+   [
+    100,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    8,
+    92,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    100,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    100
+   ]
+  ],
+  "spikes": [
+   299.2,
+   597.3,
+   527.2
+  ],
+  "times": {
+   "prepare_us": {
+    "runs": 500,
+    "mean": 41.43,
+    "sd": 1.11,
+    "min": 37.76,
+    "max": 42.2
+   },
+   "transfer_us": {
+    "runs": 500,
+    "mean": 10.75,
+    "sd": 0.09,
+    "min": 10.66,
+    "max": 11.22
+   },
+   "inference_us": {
+    "runs": 500,
+    "mean": 210.37,
+    "sd": 0.03,
+    "min": 210.3,
+    "max": 210.49
+   }
+  }
+ }
+]
