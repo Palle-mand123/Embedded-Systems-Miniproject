@@ -298,7 +298,7 @@ These tests are separate from the test session (@live-tests). In the normal roun
 
 *Changed execution.* When the gestures were faster, slower or tilted, the CNN was right in all 12 cases and the SNN in 9. It had trouble with the fast square and triangle, and with the tilted square. The spike encoder may be the reason: it can only move one threshold per time step, so it falls behind when the signal changes quickly. In the fast round it was up to 7.5 standard deviations behind the signal (mean of the largest gap in each gesture), against 3.4 in the normal round. Four gestures per test are too few to give an accuracy.
 
-*Half and unknown gestures.* A half gesture often still gets the name of the whole one. The CNN called half a triangle a square and half a line idle. For five shapes outside the classes, the CNN always answered with a gesture (four times triangle, once square). The SNN answered idle twice. The system can therefore not be trusted to reject an unknown gesture.
+*Half and unknown gestures.* A half gesture often still gets the name of the whole one. The CNN called half a triangle a square and half a line idle. The unknown shapes were a figure eight, a zigzag, a line up and down, a cross and an S. Both networks called the figure eight a square, and the zigzag and the cross a triangle. The CNN also called the other two a triangle, while the SNN answered idle. The system can therefore not be trusted to reject an unknown gesture.
 
 == Time
 #let speedup(m) = fixed(us("inference on ARM", m, "fir") / us("inference", m, "fir"), 0)
