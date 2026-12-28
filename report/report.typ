@@ -212,9 +212,9 @@ A spike is 0 or 1, so the weights are only added. The only multiplication is the
 == UART output
 The link runs at 115200 baud. Each result line holds the gesture number, sequence number and time of the last sample, model, filter, predicted gesture, five scores, spike counts and measured times, and ends with a checksum. @live shows a live run.
 
-#figure(
-  rect(width: 100%, height: 4.2cm, fill: rgb("#ffe45c"), stroke: none, align(center + horizon, text(7.5pt)[Screenshot of live.py on the PC: one gesture with the answer of both networks])),
-  caption: [Live recognition on the board, as shown on the PC.],
+#figure(placement: auto, scope: "parent",
+  image("figures/live.png", width: 82%),
+  caption: [One live gesture as shown on the PC: a line, here with the IIR filter. The times count from the last sample, and the SNN runs after the CNN.],
 ) <live>
 
 = Verification
