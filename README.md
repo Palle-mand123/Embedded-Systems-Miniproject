@@ -25,6 +25,7 @@ IMU -> timestamped samples -> raw / FIR / IIR -> normalization -> window
 | [`hardware/`](hardware/) | HLS/HDL accelerators, testbenches, Vivado project scripts, bitstreams |
 | [`software/`](software/) | Vitis application on the board, and PC tools for recording and replay |
 | [`results/`](results/) | Scripts, logs, tables and figures behind the comparison |
+| [`report/`](report/) | The exam report (Typst). `python3 report/build.py` fills in the results and builds the PDF |
 
 ## Tools
 
