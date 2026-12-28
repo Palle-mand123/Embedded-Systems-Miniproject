@@ -14,9 +14,14 @@ Rules from the brief:
 The IMU is plugged straight into the board, so the **whole board is moved** by hand.
 The brief describes a hand-mounted sensor; the report must state this difference.
 
-Hold the board the same way every time: same side up, same edge towards you. Draw about
-30 cm wide in about 2 seconds, always in the same plane. (To fill in: upright like on a
-wall or flat like on a table, and a photo.)
+Hold the board flat, the same way every time: same side up, same edge towards you. Draw
+about 30 cm wide in about 2 seconds. Make the same movements in every session:
+
+- `circle`, `square` and `triangle` are drawn upright, as if on a wall. This is read from
+  the `s1` signals, which move mainly on the sensor's y and z axes.
+- `line` goes sideways along the table surface, on the y axis.
+
+(To fill in: a photo of the hold.)
 
 | Label | Movement |
 | --- | --- |
@@ -29,6 +34,9 @@ wall or flat like on a table, and a photo.)
 **Start and end:** put the board on the table and press Enter. At GO, lift it and draw the
 gesture once. Then **hold it still in the air until the script says stop**, and only then put
 it down. The bump of putting it down is stronger than the gesture itself.
+
+In `s1`, the board is moving in the hands in all 20 idle recordings; none is on the table.
+The half-and-half rule applies from `s2`. Mention this difference in the report.
 
 ## Recording
 
