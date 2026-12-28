@@ -109,7 +109,7 @@ assign_bd_address -offset 0x40000000 -range 8K  -target_address_space $data [get
 assign_bd_address -offset 0x43C00000 -range 64K -target_address_space $data [get_bd_addr_segs cnn/s_axi_control/Reg]
 assign_bd_address -offset 0x43C10000 -range 64K -target_address_space $data [get_bd_addr_segs snn/s_axi_control/Reg]
 assign_bd_address -offset 0x41200000 -range 64K -target_address_space $data [get_bd_addr_segs gpio/S_AXI/Reg]
-assign_bd_address                                # DDR for the two accelerators
+assign_bd_address
 
 validate_bd_design
 save_bd_design
