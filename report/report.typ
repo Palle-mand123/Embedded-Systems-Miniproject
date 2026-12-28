@@ -85,15 +85,15 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 #figure(
   table(columns: 5, align: (left, left, center, center, left),
     rule, [*Session*], [*Recorded*], [*Per class*], [*Total*], [*Used for*], rule,
-    [s1], [27/12, evening], [20], [100], [80 training, 20 validation],
-    [s2], [28/12, afternoon], [20], [100], [80 training, 20 validation],
-    [s3], [#missing[28/12, time]], [#missing[20]], [#missing[100]], [test only], rule),
+    [s1], [27/12, 19:27 to 19:45], [20], [100], [80 training, 20 validation],
+    [s2], [28/12, 14:05 to 14:21], [20], [100], [80 training, 20 validation],
+    [s3], [28/12, 15:12 to 15:29], [20], [100], [test only], rule),
   caption: [Recordings. All five classes have the same number, and one person made all of them.],
 ) <data>
 
-*Split.* Whole recordings are assigned to training, validation or test before any windows are cut, so windows from one recording are never in two parts. The whole session s3 is kept for testing (@data). s2 and s3 were recorded on the same afternoon with a short break, so the test shows how well the networks handle a new session by the same person, not a new user.
+*Split.* Whole recordings are assigned to training, validation or test before any windows are cut, so windows from one recording are never in two parts. The whole session s3 is kept for testing (@data). s2 and s3 were recorded on the same afternoon with a break of 50 minutes, so the test shows how well the networks handle a new session by the same person, not a new user.
 
-*Differences between sessions.* In s1 the board was moving in my hands in all 20 idle recordings. In s2, 10 of the 20 were lying still on the table. The lines were also drawn faster in s2: the median peak along y was 0.78 g, against 0.30 g in s1.
+*Differences between sessions.* In s1 the board was moving in my hands in all 20 idle recordings. In s2, 10 of the 20 were lying still on the table, and in s3 11 of the 20. The lines were also drawn faster in s2: the median peak along y was 0.78 g, against 0.30 g in s1.
 
 *Window.* A window is 320 samples (3.2 s), which holds the whole gesture. It can start 0, 0.1, 0.2, 0.3 or 0.4 s after GO, so each recording gives five overlapping windows. The starts are the same for all classes, so no window is chosen by looking at the signal. After filtering, every second sample is kept, which gives 160 × 6 values. Each channel is normalised with the mean and standard deviation of the training windows.
 
@@ -298,7 +298,7 @@ Every step is compared with the step before it (@verification). The Python integ
 
 The accelerators are about #speedup("CNN") (CNN) and #speedup("SNN") (SNN) times faster than the same code on the ARM (@timing). The CNN is almost four times faster than the SNN. The CNN needs 5,046 cycles and the SNN 21,454 (HLS), because the SNN must go through all its neurons in each of the 160 time steps. The time does not depend on the filter or on the number of spikes, since every neuron is updated in every step.
 
-*Rates.* The sensor gives 99.2 samples per second, the networks use every second one (49.6 per second), and one window is 160 SNN time steps. The calculation could handle about #per-second("CNN") CNN or #per-second("SNN") SNN windows per second. The real limit is the gesture: the live window ends 3.4 s after GO, so there is one prediction per gesture. The filter delay of about 0.1 s moves the signal inside the window but does not make the answer later. #missing[UART time for the two result lines and response time after the last sample, from the live log.]
+*Rates.* The sensor gives 99.2 samples per second, the networks use every second one (49.6 per second), and one window is 160 SNN time steps. The calculation could handle about #per-second("CNN") CNN or #per-second("SNN") SNN windows per second. The real limit is the gesture: the live window ends 3.4 s after GO, so there is one prediction per gesture. The filter delay of about 0.1 s moves the signal inside the window but does not make the answer later. After the last sample, the CNN answer is ready in about 112 µs, and the SNN answer, which is calculated after it, in 334 µs (median of 6 live gestures). Sending the two result lines takes 20.7 ms, so the UART is by far the slowest step after the gesture.
 
 == FPGA resources, power and operations
 #figure(
@@ -314,18 +314,18 @@ The accelerators are about #speedup("CNN") (CNN) and #speedup("SNN") (SNN) times
     [Clock cycles (HLS)], [5,046], [21,454],
     [Inference on the board], [#time("inference", "CNN", "fir") µs], [#time("inference", "SNN", "fir") µs],
     [Prepare + transfer + inference], [#fixed(total("CNN", "fir"), 1) µs], [#fixed(total("SNN", "fir"), 1) µs], rule,
-    [LUT, HLS estimate (of 53,200)], [20,133], [19,669],
-    [FF, HLS estimate (of 106,400)], [13,753], [9,342],
-    [BRAM18, estimate (of 280)], [17], [25],
-    [DSP, HLS estimate (of 220)], [83], [2],
-    [LUT / FF, implemented], [#missing[–]], [#missing[–]],
-    [BRAM18 / DSP, implemented], [#missing[–]], [#missing[–]],
-    [Power, Vivado estimate], [#missing[–]], [#missing[–]],
-    [Energy per inference, estimate], [#missing[–]], [#missing[–]], rule),
-  caption: [CNN and SNN side by side. FPGA clock 100 MHz, one window at a time. The filter runs on the ARM and uses no FPGA resources. The whole design uses #missing[– % of the LUTs, – % of the DSPs and – % of the BRAM].],
+    [LUT, of 53,200], [8,399 (20,133)], [7,821 (19,669)],
+    [FF, of 106,400], [7,701 (13,753)], [8,226 (9,342)],
+    [BRAM18, of 280], [18 (17)], [24 (25)],
+    [DSP, of 220], [90 (83)], [2 (2)],
+    [Dynamic power, Vivado estimate], [0.081 W], [0.089 W],
+    [Energy per inference, estimate], [#fixed(0.081 * us("inference", "CNN", "fir"), 1) µJ], [#fixed(0.089 * us("inference", "SNN", "fir"), 1) µJ], rule),
+  caption: [CNN and SNN side by side. FPGA clock 100 MHz, one window at a time. The filter runs on the ARM and uses no FPGA resources. FPGA resources are after implementation, with the HLS estimate in brackets.],
 ) <compare>
 
-Both accelerators are in the same bitstream, and the design meets timing at 100 MHz with 0.545 ns to spare. The two networks use about the same number of LUTs, but for different reasons: the CNN shares the work with 83 DSP blocks, while the SNN adds up to 64 weights per clock cycle in LUTs. Power was not measured. @compare gives the estimate from Vivado, and energy is that power times the inference time.
+Both accelerators are in the same bitstream, and the design meets timing at 100 MHz with 0.545 ns to spare (@compare). The whole design uses 43 % of the LUTs, 22 % of the flip-flops, 16 % of the BRAM and 42 % of the DSP blocks. After implementation, each accelerator needs less than half of the LUTs that HLS estimated. The two use about the same number of LUTs, but the CNN also needs 90 DSP blocks for its multiplications, while the SNN needs 2.
+
+*Power* was not measured. Vivado estimates 1.65 W for the whole chip, of which 1.26 W is the ARM. Energy per inference is the estimated dynamic power of the accelerator times its inference time, so it leaves out the ARM and static power. The power of the two is almost equal, so the CNN needs about four times less energy because it finishes sooner. Vivado gives the estimate low confidence, because it assumes typical switching activity and does not know the real signals.
 
 *Operations and spikes.* The CNN always does 104,560 multiplications per window. The SNN always does 16,160 neuron updates, plus one addition for each spike and each neuron that receives it. #if test == none [#missing[Input and hidden spikes per window, and additions.]] else {
   let r = row("snn", "fir")
@@ -333,7 +333,7 @@ Both accelerators are in the same bitstream, and the design meets timing at 100 
 } My accelerator does not skip the neurons without spikes, so few spikes do not save time here, and they are not proof of lower energy.
 
 = Discussion and conclusion
-*CNN or SNN?* On this board the CNN is about four times faster, and the SNN uses 2 instead of 83 DSP blocks for a similar number of LUTs (HLS estimates). Both are far faster than needed for one gesture every few seconds. #missing[Accuracy, energy and the final choice.]
+*CNN or SNN?* On this board the CNN is about four times faster and has about four times lower estimated energy per inference. The SNN uses 2 instead of 90 DSP blocks for a similar number of LUTs, which matters if the DSP blocks are needed for something else. Both are far faster than needed for one gesture every few seconds. #missing[Accuracy and the final choice.]
 
 *Limitations.*
 - One person made all recordings, so nothing is known about other users.
