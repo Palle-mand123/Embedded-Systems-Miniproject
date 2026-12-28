@@ -4,9 +4,9 @@ Recognizes hand-drawn gestures from an IMU on a PYNQ-Z2 board, and compares a
 CNN with an SNN, each on raw, FIR-filtered and IIR-filtered data. The predicted
 gesture is sent over UART.
 
-**Status:** the IMU recording chain works on the board, and the filter and training code is
-ready. The live recognizer with both accelerators works in simulation, with preliminary
-weights, and has not been on the board yet.
+**Status:** both networks run on the board. The final weights are trained on sessions `s1` and
+`s2` and tested on `s3`: see [`results/test_results.md`](results/test_results.md). The final
+weights still have to be checked on the board with `replay.py`.
 
 ## Pipeline
 

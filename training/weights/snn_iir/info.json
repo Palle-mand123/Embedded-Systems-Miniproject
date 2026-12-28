@@ -1,0 +1,95 @@
+{
+ "model": "snn",
+ "filter": "iir",
+ "parameters": 3178,
+ "normalization": {
+  "mean": [
+   49,
+   -368,
+   -3985,
+   12,
+   -1,
+   3
+  ],
+  "gain": [
+   73577,
+   31861,
+   41688,
+   86434,
+   51261,
+   62850
+  ]
+ },
+ "chosen_seed": 0,
+ "config": {
+  "sample_rate_hz": 99.2,
+  "filter": {
+   "passband_hz": 8.0,
+   "stopband_hz": 20.0,
+   "passband_ripple_db": 0.5,
+   "stopband_attenuation_db": 40.0
+  },
+  "window": 320,
+  "stride": 10,
+  "max_start": 40,
+  "decimate": 2,
+  "cnn": {
+   "channels": [
+    16,
+    24,
+    32
+   ],
+   "dropout": 0.2,
+   "lr": 0.003
+  },
+  "snn": {
+   "hidden": [
+    64,
+    32
+   ],
+   "threshold": 0.3,
+   "surrogate_slope": 10.0,
+   "spike_penalty": 1e-05,
+   "lr": 0.003
+  },
+  "epochs": 60,
+  "batch": 64,
+  "weight_decay": 0.001,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "augment": {
+   "rotation_deg": 10.0,
+   "scale": 0.1,
+   "speed": 0.1
+  }
+ },
+ "seeds": {
+  "0": {
+   "epoch": 50,
+   "train_loss": 0.0041,
+   "val_loss": 0.0505,
+   "val_accuracy": 0.985,
+   "hidden_spikes": 1090.0,
+   "seconds": 89.5
+  },
+  "1": {
+   "epoch": 48,
+   "train_loss": 0.0036,
+   "val_loss": 0.0588,
+   "val_accuracy": 0.965,
+   "hidden_spikes": 1096.5,
+   "seconds": 115.2
+  },
+  "2": {
+   "epoch": 46,
+   "train_loss": 0.0069,
+   "val_loss": 0.0515,
+   "val_accuracy": 0.98,
+   "hidden_spikes": 1092.6,
+   "seconds": 108.0
+  }
+ }
+}

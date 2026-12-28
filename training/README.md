@@ -48,6 +48,15 @@ validation loss. Settings are in `configs/config.json`.
 
 `pack_params.py` puts the six networks into the board program.
 
+**Choices made on validation data**, before the test session was opened:
+
+- Spike threshold: 0.2 for raw, 0.1 for FIR and 0.3 for IIR. The rule is the largest
+  threshold within one point of the best validation accuracy.
+- Live filter: FIR. Validation does not separate the filters: the chosen CNN and SNN both get
+  every FIR window right, and the SNN 98.5 % with IIR. FIR has a constant delay and changes the
+  movement less (0.9 to 2.2 % against 3.5 to 7.9 %). It costs 30 ms more delay than IIR and
+  about 1.2 µs more ARM time per sample.
+
 ## Folders
 
 - `preprocessing/`: windows, normalization, augmentation and spike encoding, shared by both.
