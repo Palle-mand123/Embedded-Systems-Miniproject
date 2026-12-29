@@ -188,16 +188,16 @@ def flow():
 def gestures():
     fig, ax = canvas(8.6, 2.0)
     s = np.linspace(0, 1, 60)
-    t = np.linspace(np.pi / 2, -1.5 * np.pi, 60)
+    t = np.linspace(-np.pi / 2, 1.5 * np.pi, 60)
     shapes = (("circle", np.cos(t) * 0.55, np.sin(t) * 0.55),
-              ("square", np.array([-.5, .5, .5, -.5, -.5]), np.array([.5, .5, -.5, -.5, .5])),
-              ("triangle", np.array([0, .6, -.6, 0]), np.array([.55, -.5, -.5, .55])),
+              ("square", np.array([-.5, .5, .5, -.5, -.5]), np.array([-.5, -.5, .5, .5, -.5])),
+              ("triangle", np.array([-.6, .6, 0, -.6]), np.array([-.5, -.5, .55, -.5])),
               ("line", s * 1.3 - 0.65, s * 0))
     for i, (name, x, y) in enumerate(shapes):
         cx, cy = 1.0 + 1.75 * i, 1.2
         ax.plot(cx + x, cy + y, color="#2a78d6", lw=1.4, solid_joinstyle="round")
         ax.plot(cx + x[0], cy + y[0], "o", color="#b3261e", ms=4)
-        k = 20 if len(x) > 10 else 0
+        k = 8 if len(x) > 10 else 0
         mid = (x[k] * .4 + x[k + 1] * .6, y[k] * .4 + y[k + 1] * .6)
         ax.annotate("", (cx + mid[0], cy + mid[1]), (cx + x[k], cy + y[k]),
                     arrowprops=dict(arrowstyle="-|>", color="#2a78d6", lw=1.2, shrinkA=0, shrinkB=0))

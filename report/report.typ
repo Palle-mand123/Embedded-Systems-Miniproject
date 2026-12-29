@@ -77,7 +77,7 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
   caption: [Left: the PYNQ-Z2 taped to the wooden board, with the IMU at its right edge. Right: the five classes. The red dot is the start.],
 ) <gestures>
 
-*Gestures.* The board is held flat, with the buttons of the PYNQ-Z2 towards me. Circle, square and triangle are drawn clockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
+*Gestures.* The board is held flat, with the buttons of the PYNQ-Z2 towards me. Circle, square and triangle are drawn counterclockwise and upright, as if on a wall, so they move mainly along the sensor's y and z axes. The line goes from left to right along the table, on the y axis (@gestures). A script gives the signal GO, I draw the gesture once and hold still until it says stop. Each recording is 416 samples (4.2 s), in raw counts with sequence number and timestamp. The script refuses recordings with missing samples and asks for the gestures in random order.
 
 #figure(
   table(columns: 5, align: (left, left, center, center, left),
