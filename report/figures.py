@@ -197,7 +197,7 @@ def gestures():
         cx, cy = 1.0 + 1.75 * i, 1.2
         ax.plot(cx + x, cy + y, color="#2a78d6", lw=1.4, solid_joinstyle="round")
         ax.plot(cx + x[0], cy + y[0], "o", color="#b3261e", ms=4)
-        k = 8 if len(x) > 10 else 0
+        k = {"circle": 8, "line": 30}.get(name, 0)
         mid = (x[k] * .4 + x[k + 1] * .6, y[k] * .4 + y[k + 1] * .6)
         ax.annotate("", (cx + mid[0], cy + mid[1]), (cx + x[k], cy + y[k]),
                     arrowprops=dict(arrowstyle="-|>", color="#2a78d6", lw=1.2, shrinkA=0, shrinkB=0))
