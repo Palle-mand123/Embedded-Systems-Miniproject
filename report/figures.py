@@ -138,6 +138,30 @@ def system():
     save(fig, "system")
 
 
+def states():
+    """State machine of hardware/imu/imu_reader.vhd (s_write and s_readback are drawn as one box)"""
+    fig, ax = canvas(8.6, 4.5)
+    box(ax, 0.1, 3.4, 1.9, 1.0, "Wait", "20 ms at start,\n100 ms after error")
+    box(ax, 3.35, 3.4, 1.9, 1.0, "Check identity", "read WHO_AM_I")
+    box(ax, 6.6, 3.4, 1.9, 1.0, "Configure", "write settings,\nread them back")
+    box(ax, 6.6, 0.5, 1.9, 1.1, "Poll status", "every 250 µs")
+    box(ax, 3.35, 0.5, 1.9, 1.1, "Read sample", "timestamp, then all\naxes in one transfer")
+    box(ax, 0.1, 0.5, 1.9, 1.1, "Store in BRAM", "8 words, then\nsample count")
+    arrow(ax, (2.0, 3.9), (3.35, 3.9), "time over")
+    arrow(ax, (5.25, 3.9), (6.6, 3.9), "0x6C")
+    ax.plot([7.1, 7.1, 4.3], [3.4, 2.95, 2.95], color=INK, lw=0.8)
+    ax.plot([4.3, 4.3], [3.4, 2.95], color=INK, lw=0.8)
+    wire(ax, (4.3, 2.95), (1.5, 2.95), (1.5, 3.4))
+    ax.text(2.9, 3.1, "wrong value", ha="center", va="center", fontsize=5.6)
+    arrow(ax, (8.1, 3.4), (8.1, 1.6), "settings\ncorrect", (8.0, 2.65), "right")
+    wire(ax, (7.0, 1.6), (7.0, 2.2), (0.6, 2.2), (0.6, 3.4))
+    ax.text(3.8, 2.36, "no sample for 100 ms", ha="center", va="center", fontsize=5.6)
+    arrow(ax, (6.6, 1.05), (5.25, 1.05), "new data")
+    arrow(ax, (3.35, 1.05), (2.0, 1.05), "done")
+    wire(ax, (1.05, 0.5), (1.05, 0.2), (7.55, 0.2), (7.55, 0.5))
+    save(fig, "states")
+
+
 def flow():
     fig, ax = canvas(8.6, 4.5)
     box(ax, 0.1, 3.4, 1.8, 1.0, "Self test", "10 windows per\nconfiguration")
@@ -164,16 +188,16 @@ def flow():
 def gestures():
     fig, ax = canvas(8.6, 2.0)
     s = np.linspace(0, 1, 60)
-    t = np.linspace(np.pi / 2, -1.5 * np.pi, 60)
+    t = np.linspace(-np.pi / 2, 1.5 * np.pi, 60)
     shapes = (("circle", np.cos(t) * 0.55, np.sin(t) * 0.55),
-              ("square", np.array([-.5, .5, .5, -.5, -.5]), np.array([.5, .5, -.5, -.5, .5])),
-              ("triangle", np.array([0, .6, -.6, 0]), np.array([.55, -.5, -.5, .55])),
+              ("square", np.array([-.5, .5, .5, -.5, -.5]), np.array([-.5, -.5, .5, .5, -.5])),
+              ("triangle", np.array([-.6, .6, 0, -.6]), np.array([-.5, -.5, .55, -.5])),
               ("line", s * 1.3 - 0.65, s * 0))
     for i, (name, x, y) in enumerate(shapes):
         cx, cy = 1.0 + 1.75 * i, 1.2
         ax.plot(cx + x, cy + y, color="#2a78d6", lw=1.4, solid_joinstyle="round")
         ax.plot(cx + x[0], cy + y[0], "o", color="#b3261e", ms=4)
-        k = 20 if len(x) > 10 else 0
+        k = {"circle": 8, "line": 30}.get(name, 0)
         mid = (x[k] * .4 + x[k + 1] * .6, y[k] * .4 + y[k + 1] * .6)
         ax.annotate("", (cx + mid[0], cy + mid[1]), (cx + x[k], cy + y[k]),
                     arrowprops=dict(arrowstyle="-|>", color="#2a78d6", lw=1.2, shrinkA=0, shrinkB=0))
@@ -186,5 +210,6 @@ def gestures():
 if __name__ == "__main__":
     filters()
     system()
+    states()
     flow()
     gestures()

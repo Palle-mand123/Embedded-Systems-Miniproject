@@ -26,9 +26,9 @@ about 30 cm wide in about 2 seconds. Make the same movements in every session:
 
 | Label | Movement |
 | --- | --- |
-| `circle` | One circle, clockwise, starting at the top |
-| `square` | One square, clockwise, starting in the top left corner |
-| `triangle` | One triangle, clockwise, starting at the top |
+| `circle` | One circle, counterclockwise, starting at the bottom and moving right first |
+| `square` | One square, counterclockwise, starting in the bottom left corner and moving right first |
+| `triangle` | One triangle, counterclockwise, starting in the bottom left corner and moving right first |
 | `line` | One straight stroke from left to right |
 | `idle` | No gesture. Half of them with the board on the table, half held in the air, still or with small random movements |
 
