@@ -138,6 +138,30 @@ def system():
     save(fig, "system")
 
 
+def states():
+    """State machine of hardware/imu/imu_reader.vhd (s_write and s_readback are drawn as one box)"""
+    fig, ax = canvas(8.6, 4.5)
+    box(ax, 0.1, 3.4, 1.9, 1.0, "Wait", "20 ms at start,\n100 ms after error")
+    box(ax, 3.35, 3.4, 1.9, 1.0, "Check identity", "read WHO_AM_I")
+    box(ax, 6.6, 3.4, 1.9, 1.0, "Configure", "write settings,\nread them back")
+    box(ax, 6.6, 0.5, 1.9, 1.1, "Poll status", "every 250 µs")
+    box(ax, 3.35, 0.5, 1.9, 1.1, "Read sample", "timestamp, then all\naxes in one transfer")
+    box(ax, 0.1, 0.5, 1.9, 1.1, "Store in BRAM", "8 words, then\nsample count")
+    arrow(ax, (2.0, 3.9), (3.35, 3.9), "time over")
+    arrow(ax, (5.25, 3.9), (6.6, 3.9), "0x6C")
+    ax.plot([7.1, 7.1, 4.3], [3.4, 2.95, 2.95], color=INK, lw=0.8)
+    ax.plot([4.3, 4.3], [3.4, 2.95], color=INK, lw=0.8)
+    wire(ax, (4.3, 2.95), (1.5, 2.95), (1.5, 3.4))
+    ax.text(2.9, 3.1, "wrong value", ha="center", va="center", fontsize=5.6)
+    arrow(ax, (8.1, 3.4), (8.1, 1.6), "settings\ncorrect", (8.0, 2.65), "right")
+    wire(ax, (7.0, 1.6), (7.0, 2.2), (0.6, 2.2), (0.6, 3.4))
+    ax.text(3.8, 2.36, "no sample for 100 ms", ha="center", va="center", fontsize=5.6)
+    arrow(ax, (6.6, 1.05), (5.25, 1.05), "new data")
+    arrow(ax, (3.35, 1.05), (2.0, 1.05), "done")
+    wire(ax, (1.05, 0.5), (1.05, 0.2), (7.55, 0.2), (7.55, 0.5))
+    save(fig, "states")
+
+
 def flow():
     fig, ax = canvas(8.6, 4.5)
     box(ax, 0.1, 3.4, 1.8, 1.0, "Self test", "10 windows per\nconfiguration")
@@ -186,5 +210,6 @@ def gestures():
 if __name__ == "__main__":
     filters()
     system()
+    states()
     flow()
     gestures()

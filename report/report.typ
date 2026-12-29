@@ -66,7 +66,7 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 ) <system>
 
 = Gestures and dataset
-*Sensor.* The LSM6DSO32 measures acceleration (±8 g) and rotation rate (±1000 dps) on three axes each, and all six channels are used. It is set to 104 Hz, but the timestamps from the FPGA show 99.2 Hz, so the filters are designed for that rate.
+*Sensor.* The LSM6DSO32 measures acceleration (±8 g) and rotation rate (±1000 dps) on three axes each. All six channels are used. One count is 0.244 mg or 0.035 dps. The timestamps show 99.2 Hz, not the nominal 104 Hz, so the filters use 99.2 Hz.
 
 *Difference from the brief.* The brief describes an IMU mounted on the hand. My IMU is plugged directly into the PMOD B connector and I had no wires to extend it, so I taped the PYNQ-Z2 to a larger wooden board and made the gestures by moving *the whole board* with both hands (@gestures). The board is heavier than a sensor, so the movements are probably slower.
 
@@ -121,14 +121,14 @@ On the board, one CNN inference takes #time("inference", "CNN", "fir") µs and o
 
 #figure(
   image("figures/filters.pdf", width: 100%),
-  caption: [Fixed-point filters. (a) Gain, with the passband in grey and the 40 dB limit dashed. (b) Delay in the passband. (c, d) One circle from the training data before and after filtering.],
+  caption: [Fixed-point filters. (a) Gain, with the passband in grey and the 40 dB limit dashed. (b) Delay in the passband. (c, d) One training circle before and after filtering.],
 ) <filters>
 
 = The two networks
 Both networks get the same 160 × 6 window and give five scores. The class with the highest score is the answer. They are trained in PyTorch with the same recordings, loss (cross-entropy), optimiser (AdamW, learning rate up to 0.003 in a one-cycle schedule, weight decay 0.001), batch size (64) and 60 epochs. To reduce overfitting, there is dropout of 0.2 before the last CNN layer, and every training window gets a random start, a tilt of up to 10°, and ±10 % in size and speed. The epoch and one of three random seeds are chosen by the lowest validation loss. The test session is not used for any choice.
 
 == CNN
-The CNN slides small filters along the time axis (@cnn). After the first layer it uses depthwise separable convolutions, as in Lecture 7: first one filter per channel, then a 1 × 1 convolution that mixes the channels. This needs far fewer weights and multipliers than normal convolutions, so all products for one output value can be calculated in the same clock cycle. The last layer sees five time steps separately instead of one average, because the order of the strokes is what separates the shapes.
+The CNN slides small filters along the time axis (@cnn). After the first layer it uses depthwise separable convolutions, as in Lecture 7: first one filter per channel, then a 1 × 1 convolution that mixes the channels. The last two stages then need 1,304 weights instead of 4,224, and all products for one output value fit in one clock cycle. The last layer sees five time steps separately instead of one average, because the order of the strokes separates the shapes.
 
 #let thresholds = (0.05, 0.1, 0.2, 0.3, 0.5, 0.8)
 #grid(columns: (7.6cm, 1fr), gutter: 0.5cm, align: center + top,
@@ -158,9 +158,9 @@ The CNN slides small filters along the time axis (@cnn). After the first layer i
 == SNN
 *Spike encoding.* Each channel remembers a reference value that starts at the first sample. When the signal is one threshold above it, an ON spike is sent and the reference moves up by one threshold. When it is one threshold below, an OFF spike is sent and the reference moves down. Six channels therefore give 12 spike lines, and positive and negative changes have separate lines. The encoder only uses the present and past samples, so it works live.
 
-*Neurons.* The 12 lines go to 64 neurons, then 32, then 5 outputs, all fully connected. They are leaky integrate-and-fire neurons, as in Lecture 8. In each of the 160 time steps:
+*Neurons.* The 12 lines go to 64 neurons, then 32, then 5 outputs, all fully connected. They are leaky integrate-and-fire neurons. The type and the hidden sizes, 64 and 32, are the same as in the network from Lecture 8. With these sizes the SNN has 3,178 parameters, close to the 2,813 of the CNN, so neither has an advantage from being much larger. I chose the sizes of both networks before the first training and kept them, so better sizes may exist. In each of the 160 time steps:
 $ u = beta dot m + sum_i w_i s_i + b, quad s = (u >= 1), quad m = u - s $
-Here $m$ is the membrane potential, $s_i$ are the input spikes and $beta$ is the leak. A neuron that spikes has 1 subtracted from its potential. Each neuron learns its own $beta$, so some remember only the latest movement and others most of the gesture. The outputs do not spike, and their mean potential over all steps is the score. The network has 3,178 parameters.
+Here $m$ is the membrane potential, $s_i$ are the input spikes and $beta$ is the leak. A neuron that spikes has 1 subtracted from its potential. Each neuron learns its own $beta$, so some remember only the latest movement and others most of the gesture. The outputs do not spike, and their mean potential over all steps is the score.
 
 *Training.* The SNN is trained directly, not converted from the CNN as in my Assignment 2. A spike has no useful derivative, so the backward pass uses the smooth function $1 \/ (1 + 10 |u - 1|)^2$ instead (surrogate gradient). A small penalty on the number of hidden spikes is added to the loss.
 
@@ -171,22 +171,30 @@ The FPGA uses integers only. Weights are 16-bit with up to 12 fractional bits pe
 
 = Hardware and software
 == Partition
-@system shows the system. The FPGA part (PL) reads the sensor and runs the two networks. The ARM (PS) filters, normalises, builds the window, starts the accelerators and sends the result. I placed the filters on the ARM because one FIR step for all six channels takes #time("filter one sample", "ARM", "fir", digits: 1) µs, and a new sample arrives only every 10.1 ms. Filters in the FPGA would use resources without making the system faster.
+@system shows the system. The FPGA part (PL) reads the sensor and runs the two networks. The ARM (PS) filters, normalises, builds the window, starts the accelerators and sends the result. I placed the filters on the ARM because one FIR step for all six channels takes #time("filter one sample", "ARM", "fir", digits: 1) µs, and a new sample arrives only every 10.1 ms. Filters in the FPGA would not make the system faster.
 
-*Acquisition.* `imu_reader` is a state machine in VHDL. It checks the sensor's identity (WHO_AM_I), writes the settings and reads them back. Then it asks for new data every 250 µs and reads all six channels in one SPI transfer, so they belong to the same moment. Each sample is stored once, with sequence number and time in µs, in a ring of 128 samples in BRAM. The ARM can therefore be 1.3 s late before a sample is overwritten.
+*Acquisition.* `imu_reader` is a state machine in VHDL (@states). It reads all six channels in one SPI transfer, so they belong to the same moment. Each sample is stored once, with sequence number and time in µs, in a ring of 128 samples in BRAM. The ARM can therefore be 1.3 s late before a sample is overwritten.
 
 *Control.* @flow shows the program on the ARM. If a sample is missing or late, the gesture gives an error and no result.
+
+#grid(columns: (1fr, 1fr), gutter: 0.5cm, align: center + top,
+  [#figure(
+  image("figures/states.pdf", width: 100%),
+  caption: [State machine of `imu_reader` in the FPGA.],
+) <states>],
+  [#figure(
+  image("figures/flow.pdf", width: 100%),
+  caption: [Control flow of the program on the ARM.],
+) <flow>],
+)
 
 == Accelerators
 Both accelerators are written in C++ for Vitis HLS and have the same ports. The ARM gives a command and reads the scores over AXI-Lite. The accelerator reads weights and window from DDR as AXI master. The ARM flushes its data cache first, so that the accelerator does not read old data. There are three commands: load weights, load window and run. The weights are loaded at run time and protected by a checksum, so *one bitstream holds all six configurations*.
 
 *CNN.* The layers run one after the other. Each clock cycle gives one output value, with all its products (up to 30) calculated in parallel. This is why the CNN uses many DSP blocks.
 
-#grid(columns: (8.4cm, 1fr), gutter: 0.5cm, align: center + top,
-  [#figure(
-  image("figures/flow.pdf", width: 100%),
-  caption: [Control flow of the program on the ARM.],
-) <flow>],
+#grid(columns: (1fr, 8.3cm), gutter: 0.5cm,
+  [*SNN.* All layers run for each of the 160 time steps. One neuron is updated per clock cycle (@code). A spike is 0 or 1, so the weights are only added. The only multiplication is the leak, and the SNN therefore needs almost no DSP blocks. The membranes are kept in the accelerator during a window, and `first` clears them for the next one. The spike encoder is also in the accelerator, so its time is included in the SNN inference time.],
   [#figure(kind: image, align(left, block(stroke: 0.5pt, inset: 5pt, width: 100%)[
 #show raw: set text(size: 6.5pt)
 ```cpp
@@ -206,14 +214,11 @@ for (int j = 0; j < OUT; j++) {
 ) <code>],
 )
 
-*SNN.* All layers run for each of the 160 time steps. One neuron is updated per clock cycle (@code).
-A spike is 0 or 1, so the weights are only added. The only multiplication is the leak, and the SNN therefore needs almost no DSP blocks. The membranes are kept in the accelerator during a window, and `first` clears them for the next one. The spike encoder is also in the accelerator, so its time is included in the SNN inference time.
-
 == UART output
 The link runs at 115200 baud. Each result line holds the gesture number, sequence number and time of the last sample, model, filter, predicted gesture, five scores, spike counts and measured times, and ends with a checksum. @live shows a live run.
 
 #figure(
-  image("figures/live.png", width: 72%),
+  image("figures/live.png", width: 66%),
   caption: [One live gesture as shown on the PC: a line, here with the IIR filter. The times count from the last sample, and the SNN runs after the CNN.],
 ) <live>
 
@@ -274,10 +279,10 @@ Every step is compared with the step before it (@verification). The Python integ
     show table: set text(6pt)
     grid(columns: (1fr,) * 6, ..models.map(m => filters.map(f => matrix(m, f))).flatten()) },
   kind: image,
-  caption: [Confusion matrices for the test session: true class in rows, predicted class in columns (circle, square, triangle, line, idle), number of windows. The last column is recall and the last row precision, in %. #if test == none { missing[Waiting for the final training.] }],
+  caption: [Confusion matrices for the test session: true class in rows, predicted class in columns (circle, square, triangle, line, idle). The cells are numbers of windows. Recall (rec.) and precision (pr.) are in %. #if test == none { missing[Waiting for the final training.] }],
 ) <confusion>
 
-*Effect of the filters.* Both networks are 2.8 to 4 points better with a filter than on raw data, and FIR and IIR are almost equal. I cannot be sure of these differences, because the intervals overlap. The random seed also matters: the three seeds of one configuration differ by 1 to 5 points. One reason for the small effect may be that the noise of the still sensor is about 1.5 mg, while the gestures reach 200 to 800 mg.
+*Effect of the filters.* Both networks are 2.8 to 4 points better with a filter than on raw data, and FIR and IIR are almost equal. I cannot be sure of these differences, because the intervals overlap. The random seed also matters: the three seeds of one configuration differ by 1 to 5 points. The noise of the still sensor is only about 1.5 mg, and the gestures reach 200 to 800 mg.
 
 *Confusions.* The most common mistake is a triangle that is called a square, mainly on raw data (23 of 100 windows for the SNN). Both are closed shapes with corners and the same direction, and the triangles in s3 were drawn with stronger movements than in the training sessions. In all three CNN configurations, the same idle recording is called a line in all five windows. The SNN has no false detections in the idle recordings.
 
@@ -295,7 +300,7 @@ These tests are separate from the test session (@live-tests). In the normal roun
     [Tilted 25°], [4], [4], [3],
     [Half a gesture], [4], [2 as intended], [4 as intended],
     [Unknown shapes], [5], [0 rejected], [2 as idle]),
-  caption: [Live tests with both networks on the board. Times (per shape) and angle are approximate. All but one round use FIR. In tests with four gestures, they are one of each shape. Tilted is with the IMU side down.],
+  caption: [Live tests with both networks on the board. Times (per shape) and angle are approximate. FIR filter if not stated. Tests with four gestures have one of each shape. Tilted: IMU side down.],
 ) <live-tests>],
   [#figure(
   table(columns: 3, align: (left, right, right),
@@ -310,7 +315,7 @@ These tests are separate from the test session (@live-tests). In the normal roun
 ) <timing>],
 )
 
-*Changed execution.* When the gestures were faster, slower or tilted, the CNN was right in all 12 cases and the SNN in 9. It had trouble with the fast square and triangle, and with the tilted square. The spike encoder may be the reason: it can only move one threshold per time step, so it falls behind when the signal changes quickly. Four gestures per test are too few to give an accuracy.
+*Changed execution.* When the gestures were faster, slower or tilted, the CNN was right in all 12 cases and the SNN in 9. It missed the fast square and triangle, and the tilted square. One reason may be that the spike encoder can only move one threshold per time step, so it falls behind when the signal changes quickly. Four gestures are too few for an accuracy.
 
 *Half and unknown gestures.* A half gesture often still gets the name of the whole one. The unknown shapes were a figure eight, a zigzag, a line up and down, a cross and an S. Both networks called the figure eight a square, and the zigzag and the cross a triangle. The CNN also called the other two a triangle, while the SNN answered idle. The system can therefore not be trusted to reject an unknown gesture.
 
@@ -319,7 +324,7 @@ These tests are separate from the test session (@live-tests). In the normal roun
 #let per-second(m) = fixed(calc.round(1e6 / total(m, "fir"), digits: -2), 0)
 The accelerators are about #speedup("CNN") (CNN) and #speedup("SNN") (SNN) times faster than the same code on the ARM (@timing). The CNN needs 5,046 cycles and the SNN 21,454 (HLS), because the SNN must go through all its neurons in each of the 160 time steps. The time does not depend on the filter or on the number of spikes, since every neuron is updated in every step.
 
-*Rates.* The sensor gives 99.2 samples per second, the networks use every second one (49.6 per second), and one window is 160 SNN time steps. The calculation could handle about #per-second("CNN") CNN or #per-second("SNN") SNN windows per second. The real limit is the gesture: the live window ends 3.4 s after GO, so there is one prediction per gesture. The filter delay of about 0.1 s moves the signal inside the window but does not make the answer later. After the last sample, the CNN answer is ready in about 112 µs, and the SNN answer, which is calculated after it, in 334 µs (median of 56 live gestures). Sending the two result lines takes 21 ms on average, so the UART is by far the slowest step after the gesture.
+*Rates.* The sensor gives 99.2 samples per second, the networks use every second one (49.6 per second), and one window is 160 SNN time steps. The calculation could handle about #per-second("CNN") CNN or #per-second("SNN") SNN windows per second. The real limit is the gesture: the live window ends 3.4 s after GO, so there is one prediction per gesture. The filter delay of about 0.1 s moves the signal inside the window but does not make the answer later. The CNN answer is ready about 112 µs after the last sample, and the SNN answer, which comes second, after 334 µs (median of 56 live gestures). Sending the two result lines takes 21 ms on average, so the UART is by far the slowest step after the gesture.
 
 == FPGA resources, power and operations
 #figure(
