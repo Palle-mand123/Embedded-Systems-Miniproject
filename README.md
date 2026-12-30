@@ -5,8 +5,9 @@ CNN with an SNN, each on raw, FIR-filtered and IIR-filtered data. The predicted
 gesture is sent over UART.
 
 **Status:** both networks run on the board. The final weights are trained on sessions `s1` and
-`s2` and tested on `s3`: see [`results/test_results.md`](results/test_results.md). The final
-weights still have to be checked on the board with `replay.py`.
+`s2` and tested on `s3`: see [`results/test_results.md`](results/test_results.md). All
+validation and test recordings were replayed on the board with these weights, and the scores
+are exactly those of the Python reference: see [`results/board_test.md`](results/board_test.md).
 
 ## Pipeline
 
@@ -22,10 +23,9 @@ IMU -> timestamped samples -> raw / FIR / IIR -> normalization -> window
 | [`data/`](data/) | Recordings, labels and the train/validation/test split |
 | [`filters/`](filters/) | FIR and IIR design scripts, coefficients and fixed-point checks |
 | [`training/`](training/) | Preprocessing, spike encoding, CNN and SNN training, trained weights |
-| [`hardware/`](hardware/) | HLS/HDL accelerators, testbenches, Vivado project scripts, bitstreams |
+| [`hardware/`](hardware/) | HLS/HDL accelerators, testbenches, Vivado project scripts, utilization and timing |
 | [`software/`](software/) | Vitis application on the board, and PC tools for recording and replay |
-| [`results/`](results/) | Scripts, logs, tables and figures behind the comparison |
-| [`report/`](report/) | The exam report (Typst). `python3 report/build.py` fills in the results and builds the PDF |
+| [`results/`](results/) | Logs, tables and figures behind the comparison |
 
 ## Tools
 

@@ -8,8 +8,8 @@ python3 filters/verification/verify_fixed_point.py
 Both are low-pass filters for the same specification: pass up to 8 Hz within 0.5 dB, and
 at least 40 dB less from 20 Hz. In a trial on 80 recordings from `s1`, 95 % of the movement
 was below 6 Hz on all channels except ax (up to 12 Hz) and, for the line, az (13 Hz). Those
-are not drawing directions, so 8 Hz keeps the gesture. Check this again with the final
-split; the design script prints the numbers. The limits are set in `training/configs/config.json`.
+are not drawing directions, so 8 Hz keeps the gesture. The design script prints
+these numbers. The limits are set in `training/configs/config.json`.
 
 | | FIR | IIR |
 | --- | --- | --- |
@@ -23,13 +23,11 @@ its output. The state starts as if the first sample had always been there, so gr
 causes no step. The stopband starts below 24.8 Hz because every second sample is dropped
 after filtering.
 
-
 - `design/`: scripts that design the FIR and IIR filters and plot their responses.
 - `coefficients/`: exported floating-point and fixed-point coefficients.
 - `verification/`: test vectors and fixed-point versus floating-point checks,
   including overflow and IIR stability.
 
-Choose the specifications using training and validation data only. Filters must
-be causal, run before normalization, and reset state between recordings.
-The deployed versions live in `hardware/` or `software/`, depending on whether
-they run in PL or PS.
+The specifications were chosen on training and validation data only. Both filters are
+causal, run before normalization and restart for every recording. The deployed version
+runs on the ARM, in `software/board/gesture/filters.h`.

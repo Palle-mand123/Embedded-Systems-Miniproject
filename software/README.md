@@ -29,7 +29,7 @@ in training. The filter starts again at GO, as it does for every recording.
 With `--ask` the program asks what you drew and counts right answers. Everything is saved in
 `results/logs/live/`, including raw, FIR and IIR samples for the figures.
 
-Limits to mention in the report:
+Limits:
 
 - The networks always choose one of five classes. An unknown or half-finished gesture gets
   one of them too; there is no "unknown" answer.

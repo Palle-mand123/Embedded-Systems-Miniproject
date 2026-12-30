@@ -4,12 +4,12 @@
 - `imu/`: IMU interface, with the steps to build and test it.
 - `testbench/`: testbenches for the IMU reader and the accelerators.
 - `vivado/`: Tcl scripts and constraints that rebuild the block designs.
-- `release/`: final bitstream, hardware export (`.xsa`) and utilization/timing reports.
+- `release/`: utilization, timing and power reports of the final design. The bitstream is built with the steps below.
 
 The filters run on the ARM, see [`software/`](../software/), so they use no FPGA resources.
 
-**Status:** the accelerators give exactly the scores of the Python reference in simulation
-on a PC. They have not been synthesized or run on the board yet.
+**Status:** both accelerators run on the board and give exactly the scores of the Python
+reference, see [`results/board_test.md`](../results/board_test.md).
 
 ## System
 
@@ -74,7 +74,7 @@ configurations, and new weights need only a new board program.
 | Outside the network | nothing | spike encoder, included in the inference time |
 
 The run time of both is fixed. The SNN updates every neuron in every step, so fewer spikes
-do not make it faster here. State that in the comparison.
+do not make it faster here.
 
 ## Build and try it on the board
 
@@ -128,6 +128,6 @@ It must end with `PASSED`. Then continue in [`software/`](../software/).
 | `the board runs other weights` | `./build.sh app` and `./build.sh run` |
 
 `./build.sh cosim` runs the same testbench on the generated hardware (C/RTL
-co-simulation). It is slow, but a good figure for the report.
+co-simulation). It is slow.
 
 `./build.sh release` copies the final files to `hardware/release/`.
