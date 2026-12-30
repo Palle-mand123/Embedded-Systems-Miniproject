@@ -13,7 +13,7 @@ Rules from the brief:
 
 The IMU is plugged straight into the PYNQ-Z2, so the PYNQ-Z2 is taped to a larger wooden
 board and the **whole board is moved** with both hands.
-The brief describes a hand-mounted sensor; the report must state this difference.
+This differs from the hand-mounted sensor in the brief.
 
 Hold the board flat, the same way every time: same side up, buttons towards you. Draw
 about 30 cm wide in about 2 seconds. Make the same movements in every session:
@@ -22,7 +22,7 @@ about 30 cm wide in about 2 seconds. Make the same movements in every session:
   the `s1` signals, which move mainly on the sensor's y and z axes.
 - `line` goes sideways along the table surface, on the y axis.
 
-![The PYNQ-Z2 taped to a wooden board, with the IMU at its right edge](../report/figures/setup.jpg)
+![The PYNQ-Z2 taped to a wooden board, with the IMU at its right edge](setup.jpg)
 
 | Label | Movement |
 | --- | --- |
@@ -37,7 +37,7 @@ gesture once. Then **hold it still in the air until the script says stop**, and 
 it down. The bump of putting it down is stronger than the gesture itself.
 
 In `s1`, the board is moving in the hands in all 20 idle recordings; none is on the table.
-The half-and-half rule applies from `s2`. Mention this difference in the report.
+The half-and-half rule applies from `s2`.
 
 ## Recording
 

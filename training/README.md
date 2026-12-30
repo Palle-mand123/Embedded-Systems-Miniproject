@@ -70,9 +70,12 @@ validation loss. Settings are in `configs/config.json`.
 Both networks take `short x[160][6]` and return `int score[5]`, so the accelerators can
 share one interface.
 
-Six configurations are needed, all on the same splits and windows:
+## Results
+
+Accuracy on the test session `s3`, all on the same splits and windows
+([details](../results/test_results.md)):
 
 | | Raw | FIR | IIR |
 | --- | --- | --- | --- |
-| CNN | | | |
-| SNN | | | |
+| CNN | 95.8 % | 98.6 % | 98.8 % |
+| SNN | 94.4 % | 97.6 % | 98.4 % |
